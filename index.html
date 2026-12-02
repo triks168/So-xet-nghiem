@@ -449,7 +449,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.16 (02/12/2026)';
+const APP_VERSION='2.17 (02/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -1501,7 +1501,7 @@ async function takeShared(){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
   }).catch(()=>{});
   // đếm lượt mở app (GoatCounter: không cookie, không dữ liệu cá nhân; chỉ đường dẫn /app)
-  try{if(location.hostname.endsWith('github.io')&&navigator.onLine){const im=new Image();im.src='https://soxetnghiem.goatcounter.com/count?p=%2Fapp&t=M%E1%BB%9F%20app&rnd='+Math.random().toString(36).slice(2);}}catch(e){}
+  try{if(location.hostname.endsWith('github.io')&&navigator.onLine){const im=new Image();im.src='https://triks168.goatcounter.com/count?p=%2Fapp&t=M%E1%BB%9F%20app&rnd='+Math.random().toString(36).slice(2);}}catch(e){}
   if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;
     // bản mới đã cài xong: tải lại ngay nếu không đang nhập dở
     if(!S.imp&&!(document.getElementById('ov')||{}).innerHTML)location.reload();else toast('Đã có bản cập nhật. Đóng và mở lại app để dùng bản mới.',8000);});}
