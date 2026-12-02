@@ -21,7 +21,10 @@
   }
   function firstNameWords(s) { // lấy cụm chữ hoa đầu liên tiếp, dừng ở chữ thường hoặc từ dừng
     const keep = [];
-    for (const x of String(s || '').trim().split(/\s+/)) { if (!/^\p{Lu}[\p{L}]*\.?$/u.test(x) || NAME_STOP.test(x)) break; keep.push(x); if (keep.length >= 6) break; }
+    for (const x0 of String(s || '').trim().split(/\s+/)) {
+      const x = x0.replace(/[.,;:·…]+$/, ''), end = x !== x0; // "AN.." "An," → An, dừng sau chữ có dấu câu
+      if (!/^\p{Lu}[\p{L}]*$/u.test(x) || NAME_STOP.test(x)) break; keep.push(x); if (end || keep.length >= 6) break;
+    }
     return keep.join(' ');
   }
 
