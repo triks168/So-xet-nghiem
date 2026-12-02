@@ -18,15 +18,16 @@ function defaultTests(){
   g='Đông máu';
   T(g,'pt','PT (thời gian Prothrombin)','giây',11.1,15.2,['pt','tq','prothrombin time']);T(g,'pt_pct','PT %','%',70,140,['pt%','tq%','ti le prothrombin']);T(g,'inr','INR','',0.8,1.2,['inr']);T(g,'pt_ratio','PT bệnh/chứng','',0.8,1.2,['pt bn/pt chung','pt (bn)/pt (chung)','ratio']);T(g,'aptt','APTT','giây',null,null,['aptt','tck']);T(g,'fib','Fibrinogen','g/L',2,4,['fibrinogen']);
   g='Đường huyết';
-  T(g,'glu','Glucose máu','mmol/L',3.9,6.4,['glucose','duong huyet','glucose mau','glucose doi']);T(g,'hba1c','HbA1c','%',4,5.6,['hba1c']);
+  T(g,'glu','Glucose máu','mmol/L',3.9,6.4,['glucose','duong huyet','glucose mau','glucose doi','glucose fasting','fasting glucose','glucose fasting plasma','glucose luc doi']);T(g,'hba1c','HbA1c','%',4,5.6,['hba1c']);
   g='Mỡ máu';
-  T(g,'chol','Cholesterol toàn phần','mmol/L',null,5.2,['cholesterol']);T(g,'tg','Triglycerid','mmol/L',null,1.7,['triglycerid']);T(g,'hdl','HDL-C','mmol/L',1.0,null,['hdl'],{loF:1.3});T(g,'ldl','LDL-C','mmol/L',null,3.4,['ldl']);
+  T(g,'chol','Cholesterol toàn phần','mmol/L',null,5.2,['cholesterol','total cholesterol','cholesterol tp']);T(g,'tg','Triglycerid','mmol/L',null,1.7,['triglycerid','triglycerides','triglyceride']);T(g,'hdl','HDL-C','mmol/L',1.0,null,['hdl','hdl cholesterol','cholesterol hdl','hdl c'],{loF:1.3});T(g,'ldl','LDL-C','mmol/L',null,3.4,['ldl','ldl cholesterol','cholesterol ldl','ldl c'])
+  T(g,'nonhdl','Non-HDL cholesterol','mmol/L',null,4.1,['non hdl','non hdl cholesterol','nonhdl cholesterol','non hdl c','cholesterol non hdl']);T(g,'chol_hdl','Tỷ lệ Cholesterol/HDL','',null,5,['ty le cholesterol hdl','cholesterol hdl ratio','tc hdl','ti le cholesterol hdl']);
   g='Chức năng gan';
   T(g,'ast','AST (GOT)','U/L',null,40,['ast','got','asat','got/asat','sgot']);T(g,'alt','ALT (GPT)','U/L',null,40,['alt','gpt','alat','gpt/alat','sgpt']);T(g,'ggt','GGT','U/L',null,50,['ggt','gamma gt','gama gt','gamma glutamyl transferase'],{hiF:32});T(g,'alp','ALP (Phosphatase kiềm)','U/L',null,null,['alp','phosphatase kiem']);T(g,'ldh','LDH','U/L',null,248,['ldh','lactate dehydrogenase']);
   T(g,'bil','Bilirubin toàn phần','µmol/L',null,17,['bilirubin toan phan','total bilirubin']);T(g,'bild','Bilirubin trực tiếp','µmol/L',null,4.3,['bilirubin truc tiep','direct bilirubin']);
   T(g,'prot','Protein toàn phần','g/L',64,83,['protein toan phan']);T(g,'alb','Albumin','g/L',35,52,['albumin']);T(g,'nh3','Amoniac (NH3)','µmol/L',null,null,['nh3','amoniac']);
   g='Chức năng thận';
-  T(g,'ure','Urê','mmol/L',2.5,7.5,['ure','urea','bun','ure mau']);T(g,'cre','Creatinin','µmol/L',62,120,['creatinine','creatinin','creatinin mau'],{loF:53,hiF:100});T(g,'egfr','eGFR','mL/ph/1,73m²',90,null,['egfr','mlcl','muc loc cau than']);T(g,'ua','Acid uric','µmol/L',202,416,['acid uric'],{loF:142,hiF:339});
+  T(g,'ure','Urê','mmol/L',2.5,7.5,['ure','urea','bun','ure mau']);T(g,'cre','Creatinin','µmol/L',62,120,['creatinine','creatinin','creatinin mau'],{loF:53,hiF:100});T(g,'egfr','eGFR','mL/ph/1,73m²',90,null,['egfr','mlcl','muc loc cau than']);T(g,'ua','Acid uric','µmol/L',202,416,['acid uric','axit uric','uric acid'],{loF:142,hiF:339});
   g='Điện giải';
   T(g,'na','Natri (Na⁺)','mmol/L',135,145,['natri','na','na+','sodium']);T(g,'k','Kali (K⁺)','mmol/L',3.5,5.0,['kali','k','k+','potassium']);T(g,'cl','Clo (Cl⁻)','mmol/L',98,106,['clo','cl','cl-','chloride']);
   T(g,'ca','Canxi toàn phần','mmol/L',2.15,2.55,['canxi toan phan','calcium','calci toan phan','canxi']);T(g,'mg','Magie (Mg)','mmol/L',0.66,1.07,['magie','mg','magnesium']);T(g,'phos','Phospho','mmol/L',null,null,['phospho','phosphate']);T(g,'ca_ion','Calci ion hóa','mmol/L',1.17,1.29,['calci ion hoa','canxi ion hoa','ca++','ionized calcium']);T(g,'hco3','Bicarbonat (HCO3⁻)','mmol/L',21,31,['hco3','bicarbonat','hco3-','bicarbonate']);

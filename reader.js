@@ -325,17 +325,47 @@
         rowsOut.push(row);
       }
     }
-    // ---- không thấy tiêu đề cột: đọc theo từng dòng ----
+    // ---- không thấy tiêu đề cột: đọc theo từng dòng (ảnh chụp màn hình app bệnh viện, phiếu không kẻ bảng) ----
     if (!out.headerFound) {
-      for (const pg of pages) for (const L of pg.lines) {
-        const mm = L.text.match(/^(.{2,60}?)\s+((?:[<>≤≥]=?\s*)?\d+(?:[.,]\d+)?)\s*(\*)?\s*(.*)$/);
-        if (!mm) continue;
-        const t = match(mm[1]); if (!t) continue;
-        const rest = mm[4] || '';
-        const refM = rest.match(/(?:[<>≤≥]=?\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*[-–—]\s*\d+(?:[.,]\d+)?)/);
-        const unitM = rest.match(/^([^\d\s][^\s]*)/);
-
-        rowsOut.push({ label: mm[1].replace(/^[\s.\-–•·]+/, ''), testId: t.id, value: mm[2], unit: unitM ? unitM[1] : '', ref: refM ? refM[0] : '', star: !!mm[3], unsure: true });
+      const NUM = /^([<>≤≥]=?)?(\d+(?:[.,]\d+)?)(.*)$/;
+      const isUnit = u => /^(?:[a-zµμ]*[\/JIl|][a-z]+|%|[a-zµμ]*\/|(?:m|µ|μ|u|n|p)?mol|mg|g|ng|pg|µg|ug|mIU|IU|U|fL|mEq|cells?)\b/i.test(u || '') && /[a-zµμ%]/i.test(u || '');
+      const fixUnit = u => String(u || '').replace(/^([a-zµμ]+)[JIl|](L|dL|mL|l)$/i, '$1/$2').replace(/^U\/$/i, 'U/L').replace(/[,;.]$/, '');
+      const junk = w => !/[\p{L}\d]/u.test(w) || (w.length <= 2 && !/^[A-Z]{2}$/.test(w)) || /^[xvy]\d?$/i.test(w);
+      for (const pg of pages) {
+        let prev = '';
+        for (const L of pg.lines) {
+          const toks = L.text.split(/\s+/).filter(Boolean);
+          const cands = [];
+          for (let i = 0; i < toks.length; i++) {
+            let t = toks[i], pre = '';
+            if (/^[<>≤≥]=?$/.test(t) && i + 1 < toks.length) continue;
+            if (i > 0 && /^[<>≤≥]=?$/.test(toks[i - 1])) pre = toks[i - 1];
+            const m = t.match(NUM); if (!m) continue;
+            if (/^[\/:\-]\d/.test(m[3])) continue; // ngày, giờ
+            const unit = m[3] && /[a-zµμ%]/i.test(m[3]) ? m[3] : (toks[i + 1] || '');
+            cands.push({ i: pre ? i - 1 : i, v: (m[1] || pre) + m[2], dec: /[.,]\d/.test(m[2]), unit: isUnit(unit) ? fixUnit(unit) : '', attached: !!m[3] && /[a-zµμ%]/i.test(m[3]) });
+          }
+          if (!cands.length) { prev = /\p{L}{3,}/u.test(L.text) ? L.text : ''; continue; }
+          const c = cands.find(x => x.unit) || cands.find(x => x.dec) || cands[cands.length - 1];
+          let lab = toks.slice(0, c.i);
+          while (lab.length > 1 && junk(lab[0])) lab.shift();
+          let t = null, used = lab.join(' ');
+          for (let k = 0; k <= 3 && lab.length - k >= 1; k++) {
+            if (k > 0 && !junk(lab[lab.length - k])) break;
+            const lb = lab.slice(0, lab.length - k).join(' ');
+            t = match(lb) || (prev ? match(prev + ' ' + lb) : null);
+            if (t) { used = lb; break; }
+          }
+          if (!t && prev && !lab.length) t = match(prev);
+          const p0 = prev; prev = '';
+          if (!t) continue;
+          rowsOut.push({ label: (t && !match(used) && p0 ? p0 + ' ' : '') + used.replace(/^[\s.\-–•·]+/, ''), testId: t.id, value: c.v.replace(/^([<>≤≥]=?)\s*/, '$1'), unit: c.unit, ref: '', star: false, unsure: true });
+        }
+      }
+      // ngày dạng 01/03/26 10:57 (năm 2 chữ số, app bệnh viện)
+      if (!out.date) {
+        const m2 = T.match(/(?:hoàn\s*thành|Ngày|Lấy\s*mẫu|Kết\s*quả)[^\n]{0,30}?\b(\d{1,2})\/(\d{1,2})\/(\d{2})\b(?!\/|\d)/i) || T.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2})\s+\d{1,2}:\d{2}\b/);
+        if (m2) { const iso = isoOf([0, m2[1], m2[2], '20' + m2[3]]); if (validIso(iso)) out.date = iso; }
       }
     }
     const VN = { sbp: ['Huyết áp tâm thu', 'mmHg'], dbp: ['Huyết áp tâm trương', 'mmHg'], hr: ['Nhịp tim', 'lần/phút'], wt: ['Cân nặng', 'kg'], ht: ['Chiều cao', 'cm'], bmi: ['BMI', 'kg/m²'] };
