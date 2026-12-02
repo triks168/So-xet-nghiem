@@ -445,7 +445,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.11 (02/12/2026)';
+const APP_VERSION='2.12 (02/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -1433,7 +1433,13 @@ async function takeShared(){
   ready=true;render();
   takeShared();
   if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(v=>{persisted=v;if(!v&&S.visits.length)askPersist(false);}).catch(()=>{});
-  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Đã có bản cập nhật. Đóng và mở lại app để dùng bản mới.',8000);});});}).catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(reg=>{
+    // app mở lại từ nền (iPhone không tải lại trang): kiểm bản mới
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
+  }).catch(()=>{});
+  if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;
+    // bản mới đã cài xong: tải lại ngay nếu không đang nhập dở
+    if(!S.imp&&!(document.getElementById('ov')||{}).innerHTML)location.reload();else toast('Đã có bản cập nhật. Đóng và mở lại app để dùng bản mới.',8000);});}
 })();
 }
 </script>

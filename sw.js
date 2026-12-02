@@ -1,10 +1,10 @@
 /* Sổ xét nghiệm — service worker: chạy offline + nhận file chia sẻ (Android) */
-const VERSION = 'sxn-2026-12-02-3';
+const VERSION = 'sxn-2026-12-02-4';
 const SHELL = ['./', 'index.html', 'catalog.js', 'units.js', 'reader.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'lib/pdf/pdf.min.js', 'lib/pdf/pdf.worker.min.js'];
 const LIB = 'sxn-lib-1'; // thư viện lớn (bộ nhận chữ), lưu khi dùng lần đầu
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); // 'reload': không lấy bản cũ trong bộ nhớ đệm của trình duyệt
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== LIB).map(k => caches.delete(k)))).then(() => self.clients.claim()));
