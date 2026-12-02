@@ -11,6 +11,52 @@
   const validIso = s => { const d = new Date(s + 'T00:00:00'); return !isNaN(d) && s.length === 10; };
   const titleCase = s => String(s || '').toLocaleLowerCase('vi').replace(/(^|\s)(\S)/g, (a, b, c) => b + c.toLocaleUpperCase('vi')).trim();
 
+  // tên người: 2–6 chữ, chữ nào cũng viết hoa đầu (hoặc cả dòng in hoa), không có số
+  const NAME_STOP = /^(Ngày|Ký|Khoa|Phòng|Bệnh|Người|Chữ|Số|Mã|Giới|Năm|Tuổi|Địa|Điện|Chẩn|Tái|Lời|Sinh)$/;
+  const TITLE_RE = /^(?:(?:PGS|GS|TS|ThS|BS|BSCK(?:I{1,2}|1|2)?|CK(?:I{1,2}|1|2)|BSNT|KTV|CN|ĐD)\.?\s*)+/;
+  function isName(n) {
+    const w = String(n || '').replace(TITLE_RE, '').trim().split(/\s+/).filter(Boolean);
+    if (w.length < 2 || w.length > 6) return false;
+    return w.every(x => /^\p{Lu}[\p{L}]*\.?$/u.test(x) && !NAME_STOP.test(x));
+  }
+  function firstNameWords(s) { // lấy cụm chữ hoa đầu liên tiếp, dừng ở chữ thường hoặc từ dừng
+    const keep = [];
+    for (const x of String(s || '').trim().split(/\s+/)) { if (!/^\p{Lu}[\p{L}]*\.?$/u.test(x) || NAME_STOP.test(x)) break; keep.push(x); if (keep.length >= 6) break; }
+    return keep.join(' ');
+  }
+
+  // chữ theo từng cột: phiếu khám/toa thường chia 2 cột; ghép theo dòng sẽ trộn 2 cột vào nhau
+  function columnText(pages) {
+    const out = [];
+    for (const pg of pages) {
+      const segs = [], hs = [];
+      for (const L of pg.lines) {
+        const its = (L.items || []).filter(i => i && i.s != null && i.x != null);
+        if (!its.length) { segs.push({ x: 0, y: L.y, t: L.text }); continue; }
+        let cur = null, brk = false;
+        for (const it of its) {
+          hs.push(it.h || 8);
+          let tx = String(it.s).trim();
+          if (/^[|¦│]/.test(tx)) { brk = true; tx = tx.replace(/^[|¦│]+\s*/, ''); } // vạch kẻ chia cột (ảnh chụp)
+          if (!tx) continue;
+          const gap = cur ? it.x - cur.r : 0, lim = Math.max(12, 1.6 * (it.h || 8));
+          if (!cur || gap > lim || brk) { cur = { x: it.x, y: L.y, r: it.x + (it.w || 0), parts: [] }; segs.push(cur); brk = false; }
+          cur.parts.push(tx); cur.r = Math.max(cur.r, it.x + (it.w || 0));
+        }
+      }
+      for (const g of segs) if (g.parts) g.t = g.parts.join(' ').replace(/\s+/g, ' ');
+      hs.sort((a, b) => a - b); const tol = Math.max(10, hs.length ? hs[hs.length >> 1] * 1.5 : 10);
+      const xs = segs.map(g => g.x).sort((a, b) => a - b), cl = [];
+      for (const x of xs) { const c = cl[cl.length - 1]; if (c && x - c.x1 <= tol) { c.x1 = x; c.n++; } else cl.push({ x0: x, x1: x, n: 1 }); }
+      const starts = cl.filter(c => c.n >= 3).map(c => c.x0);
+      if (starts.length < 2) { out.push(pg.lines.map(l => l.text).join('\n')); continue; }
+      const cols = starts.map(() => []);
+      for (const g of segs) { let k = 0; for (let i = 0; i < starts.length; i++) if (g.x >= starts[i] - tol) k = i; cols[k].push(g); }
+      for (const c of cols) { c.sort((a, b) => a.y - b.y || a.x - b.x); out.push(c.map(g => g.t).join('\n')); }
+    }
+    return out.join('\n');
+  }
+
   /* ---------- nhận diện tên xét nghiệm ---------- */
   const DROP = ['dinh luong', 'do hoat do', 'xet nghiem', 'dinh tinh', 'mau toan phan', 'huyet thanh', 'huyet tuong', 'tren may tu dong', 'bang may tu dong', 'bang may'];
   function cleanLabel(label) {
@@ -139,24 +185,62 @@
     const out = { patient: { name: '', dob: '', sex: '' }, date: '', place: '', doctor: '', diagnosis: '', sampleId: '', results: [], notes: '', mode: opts.mode || 'pdf', headerFound: false };
     const allText = pages.map(p => p.lines.map(l => l.text).join('\n')).join('\n');
     // ---- thông tin hành chính ----
-    const T = allText;
+    const T = allText, CT = columnText(pages), TT = CT === T ? [T] : [CT, T];
     let m;
-    if ((m = T.match(/(?:Ông\s*\/\s*Bà|Họ\s*(?:và)?\s*tên(?:\s*(?:BN|bệnh nhân|người bệnh))?|Bệnh\s*nhân|Tên\s*BN|Người bệnh|Khách hàng)\s*[:：]?\s*([^\n]+)/i))) {
-      let n = m[1].split(/\s+(?:Ngày\s*sinh|Năm\s*sinh|NS|Tuổi|Giới|Phái|Sinh\s*ngày|\(|Mã)/i)[0].replace(/[:：]/g, '').trim();
-      if (/[A-Za-zÀ-ỹ]/.test(n) && n.length <= 60) out.patient.name = n === n.toUpperCase() ? titleCase(n) : n;
+    nameLoop: for (const X of TT) for (const mm of X.matchAll(/(?:Ông\s*\/\s*Bà|Họ\s*(?:và)?\s*tên(?:\s*(?:BN|bệnh nhân|người bệnh))?|Bệnh\s*nhân|Tên\s*BN|Người bệnh|Khách hàng)\s*[:：]?\s*([^\n]+)/gi)) {
+      let n = mm[1].split(/\s+(?:Ngày\s*sinh|Năm\s*sinh|NS|Tuổi|Giới|Phái|Sinh\s*ngày|\(|Mã)/i)[0].replace(/[:：]/g, '').trim();
+      if (n === n.toUpperCase()) n = titleCase(n);
+      n = firstNameWords(n);
+      if (isName(n)) { out.patient.name = n; break nameLoop; }
     }
     if ((m = T.match(/(?:Ngày\s*sinh|Sinh\s*ngày|DOB)\s*[:：]?\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/i))) out.patient.dob = isoOf(m);
     else if ((m = T.match(/(?:Năm\s*sinh|NS)\s*[:：]?\s*((?:19|20)\d{2})/i))) out.patient.birthYear = +m[1];
     if ((m = T.match(/(?:Giới\s*tính|Giới|Phái)\s*[:：]?\s*(Nam|Nữ|Nu|Male|Female)/i))) out.patient.sex = /^(n[uữ]|female)$/i.test(strip(m[1]).toLowerCase()) || /nữ|female/i.test(m[1]) ? 'F' : 'M';
     const dm = T.match(new RegExp('(?:Lấy\\s*mẫu|Thời\\s*gian\\s*lấy\\s*mẫu|Ngày\\s*lấy\\s*mẫu)[^\\n]{0,30}?' + DATE_RE.source, 'i'))
       || T.match(new RegExp('(?:Nhận\\s*mẫu|Ngày\\s*nhận)[^\\n]{0,30}?' + DATE_RE.source, 'i'))
+      || T.match(new RegExp('(?:Ngày\\s*khám|Ngày\\s*ký|Ngày\\s*kê\\s*đơn)[^\\n]{0,24}?' + DATE_RE.source, 'i'))
       || T.match(new RegExp('(?:Ngày\\s*(?:trả|in|xét nghiệm|thực hiện|kết quả)|Ngày)[^\\n]{0,20}?' + DATE_RE.source, 'i'));
     if (dm) { const n = dm.length; out.date = isoOf([0, dm[n - 3], dm[n - 2], dm[n - 1]]); }
     if (!out.date) { const all = [...T.matchAll(new RegExp(DATE_RE.source, 'g'))].map(isoOf).filter(d => d !== out.patient.dob); if (all.length) out.date = all[0]; }
     if (out.date && !validIso(out.date)) out.date = '';
     if ((m = T.match(/(?:Mã\s*số|Mã\s*mẫu|Mã\s*phiếu|Sample\s*ID|SID|Barcode)\s*[:：]?\s*([A-Z0-9][A-Z0-9\-\/]{3,})/i))) out.sampleId = m[1];
-    if ((m = T.match(/(?:BS\.?\s*chỉ\s*định|Bác\s*sĩ\s*chỉ\s*định|Bác\s*sĩ|BS\s*CĐ)\s*[:：]?\s*([^\n]+)/i))) out.doctor = m[1].split(/\s{2,}|\(|Chất lượng|Bệnh phẩm/i)[0].trim().slice(0, 60);
-    if ((m = T.match(/(?:Chẩn\s*đoán)\s*[:：]?\s*([^\n]+)/i))) out.diagnosis = m[1].trim().slice(0, 160);
+    docLoop: for (const X of TT) for (const mm of X.matchAll(/(?:BS\.?\s*chỉ\s*định|Bác\s*sĩ\s*chỉ\s*định|Bác\s*sĩ\s*(?:khám|điều\s*trị)?|BS\s*CĐ)\s*[:：]?\s*([^\n]+)/gi)) {
+      const raw = mm[1].split(/\s{2,}|\(|Chất lượng|Bệnh phẩm/i)[0].trim();
+      const tm = raw.match(TITLE_RE), tt = tm ? tm[0] : '';
+      const n = firstNameWords(raw.slice(tt.length));
+      if (isName(n)) { out.doctor = (tt + n).trim().slice(0, 60); break docLoop; }
+    }
+    if (!out.doctor) { // phiếu khám/toa: bác sĩ ký tên ngay trên dòng "Ngày ký"
+      const iK = CT.search(/Ngày\s*ký/i);
+      if (iK > 0) {
+        const cands = [...CT.slice(0, iK).matchAll(/((?:PGS|GS|TS|ThS|BS)(?:\.?\s*(?:TS|BS|CKI{1,2}|CK[12]))*\.?)\s+(\p{Lu}[^\s,]*(?:\s+\p{Lu}[^\s,]*){1,5})/gu)];
+        for (let k = cands.length - 1; k >= 0; k--) { const n = firstNameWords(cands[k][2]); if (isName(n)) { out.doctor = cands[k][1] + ' ' + n; break; } }
+      }
+    }
+    if ((m = CT.match(/(?:Ch[ẩâắầầẫấ]n\s*đo[áa]n)\s*[:：]?\s*([^\n]+)(?:\n([^\n:：]{3,80}))?/i))) {
+      let dg = m[1].trim();
+      if (m[2] && m[2] === m[2].toUpperCase() && /\p{Lu}/u.test(m[2])) dg += ' ' + m[2].trim();
+      out.diagnosis = dg.slice(0, 200);
+    }
+    // sinh hiệu (phiếu khám, toa thuốc)
+    const vit = {}, num = x => x.replace(',', '.');
+    if ((m = CT.match(/Huyết\s*áp\s*[:：]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i))) { vit.sbp = m[1]; vit.dbp = m[2]; }
+    if ((m = CT.match(/(?:Mạch|Nhịp\s*tim|T[ầâấa]n\s*s[ốô]\s*tim)\s*[:：]?\s*(\d{2,3})\b/i))) vit.hr = m[1];
+    if ((m = CT.match(/Cân\s*nặng\s*[:：]?\s*(\d{1,3}(?:[.,]\d+)?)\s*kg/i))) vit.wt = num(m[1]);
+    if ((m = CT.match(/Chiều\s*cao\s*[:：]?\s*(\d{2,3}(?:[.,]\d+)?)\s*cm/i))) vit.ht = num(m[1]);
+    if ((m = CT.match(/BMI\s*[:：]?\s*(\d{1,2}(?:[.,]\d+)?)/i))) vit.bmi = num(m[1]);
+    out.vitals = vit;
+    // hẹn tái khám
+    if ((m = CT.match(/Tái\s*khám\s*[:：]\s*([^\n]+(?:\n[^\n]+){0,2})/i))) {
+      const ls = m[1].split('\n'), k = ls.findIndex(l => DATE_RE.test(l));
+      const sn = k < 0 ? '' : ls.slice(0, k + 1).filter((l, i) => i === 0 || i === k || /\p{L}{3,}/u.test(l)).join(' '); // bỏ dòng rác (chữ ký bị nhận nhầm)
+      const dd = sn.match(DATE_RE);
+      if (dd && validIso(isoOf(dd))) {
+        const purpose = sn.slice(0, dd.index).replace(/[,;]?\s*(?:ngày|vào)?\s*$/i, '').replace(/\s+/g, ' ').trim();
+        out.followUp = { date: isoOf(dd), purpose: purpose.slice(0, 120) };
+      }
+    }
+    if ((m = CT.match(/Lời\s*dặn\s*[:：]\s*([^\n]+(?:\n(?!\s*(?:Tái\s*khám|\*|Ngày\s*ký))[^\n]+){0,8})/i))) out.advice = m[1].replace(/\s*\n\s*/g, ' ').slice(0, 400);
     const placeL = T.split('\n').find(l => /^\s*(BỆNH\s*VIỆN|BV\b|PHÒNG\s*KHÁM|TRUNG\s*TÂM|PHÒNG\s*XÉT\s*NGHIỆM|VIỆN\b|PK\b)/i.test(l));
     if (placeL) { const toks = placeL.trim().split(/\s+/), keep = []; for (const w of toks) { if (!/^[A-Za-zÀ-ỹ.()\-&,]+$/.test(w)) break; keep.push(w); } out.place = keep.join(' ').slice(0, 80); }
 
@@ -251,6 +335,11 @@
         rowsOut.push({ label: mm[1].replace(/^[\s.\-–•·]+/, ''), testId: t.id, value: mm[2], unit: unitM ? unitM[1] : '', ref: refM ? refM[0] : '', star: !!mm[3], unsure: true });
       }
     }
+    const VN = { sbp: ['Huyết áp tâm thu', 'mmHg'], dbp: ['Huyết áp tâm trương', 'mmHg'], hr: ['Nhịp tim', 'lần/phút'], wt: ['Cân nặng', 'kg'], ht: ['Chiều cao', 'cm'], bmi: ['BMI', 'kg/m²'] };
+    for (const [id, v] of Object.entries(out.vitals || {})) {
+      if (!tests.some(t => t.id === id) || rowsOut.some(r => r.testId === id)) continue;
+      rowsOut.push({ label: VN[id][0], testId: id, value: v, unit: VN[id][1], ref: '', star: false, src: 'vitals' });
+    }
     const UN = opts.units || root.SxnUnits || (typeof globalThis !== 'undefined' && globalThis.SxnUnits);
     if (UN) {
       const byId = id => tests.find(x => x.id === id);
@@ -298,6 +387,6 @@
     return { items, lines: lines.length ? lines : linesFromItems(items) };
   }
 
-  const api = { parseLines, linesFromItems, pdfPages, ocrPage, buildMatcher, findHeader, stripUnit, nk };
+  const api = { columnText, parseLines, linesFromItems, pdfPages, ocrPage, buildMatcher, findHeader, stripUnit, nk };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.SxnReader = api;
 })(typeof self !== 'undefined' ? self : this);
