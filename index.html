@@ -381,6 +381,8 @@ main:has(.pov){padding-bottom:8px}
 .apbox .ck{display:flex;align-items:center;gap:8px;margin-bottom:8px}.apbox .ck input{width:20px;height:20px}
 .qprev{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.qprev img{height:150px;border-radius:8px;border:1px solid var(--line,#dde3e6)}
 input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.25)}
+.wipeall{margin-top:16px;border-top:1px solid var(--line,#dde3e6);padding-top:12px}.wipeall>summary{cursor:pointer;color:var(--mute,#5b6b73);font-size:15px}
+.dlg .col{display:flex;flex-direction:column;gap:8px}.dlg .col .btn{width:100%}
 </style>
 </head>
 <body>
@@ -447,7 +449,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.14 (02/12/2026)';
+const APP_VERSION='2.15 (02/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -1039,6 +1041,16 @@ document.addEventListener('change',e=>{const F=S.f,t=e.target;if(!F)return;
 
 /* ---------- hộp thoại ---------- */
 function ask(msg,ok,danger){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="alertdialog"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="0">Hủy</button><button class="btn ${danger?'danger':'pri'}" data-a="1">${esc(ok||'Đồng ý')}</button></div></div>`;d.onclick=e=>{const a=e.target.closest('[data-a]');if(a||e.target===d){d.remove();res(!!(a&&a.dataset.a==='1'));}};document.body.appendChild(d);d.querySelector('[data-a="1"]').focus();});}
+function choose(msg,btns){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="alertdialog"><p style="margin-top:0">${esc(msg)}</p><div class="col">${btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;d.onclick=e=>{const a=e.target.closest('[data-i]');if(a||e.target===d){d.remove();res(a?btns[+a.dataset.i].val:null);}};document.body.appendChild(d);d.querySelector('.pri').focus();});}
+// trước khi xóa: mời tải file sao lưu
+async function backupGate(what){
+  const lb=meta.lastBackup?fmtDate(meta.lastBackup.slice(0,10)):'chưa có';
+  const v=await choose(`Trước khi xóa ${what}, bạn có muốn tải file sao lưu không? Có file này thì lỡ xóa nhầm vẫn khôi phục lại được. Lần sao lưu gần nhất: ${lb}.`,
+    [{label:'Tải file sao lưu trước',val:'bk',cls:'pri'},{label:'Không cần, xóa luôn',val:'go',cls:'danger'},{label:'Hủy',val:null}]);
+  if(!v)return false;
+  if(v==='bk'){const nF=(await LS.all('files')).length;const ok=await exportBackup(nF>0);if(!ok){toast('Chưa có file sao lưu nên chưa xóa gì.',6000);return false;}}
+  return true;
+}
 function toast(msg,ms){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;t.onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),ms||5000);}
 
 /* ---------- nạp phiếu ---------- */
@@ -1325,6 +1337,7 @@ document.addEventListener('click',async e=>{
     else if(a==='install'){doInstall();}
     else if(a==='persist'){askPersist(true);}
     else if(a==='wipe'){wipeAll();}
+    else if(a==='wipeperson'){wipePerson();}
     else if(a==='evadd'){openEvent(null);}
     else if(a==='evaddd'){const d=S.detail;closeOv();openEvent(null,d);}
     else if(a==='evsave'){saveEvent(false);}
@@ -1336,7 +1349,7 @@ document.addEventListener('click',async e=>{
     else if(a==='saveimp'){saveImport();}
     else if(a==='saveperson'){const o=readProfile();if(!o.name){toast('Bạn nhập họ tên.');return;}const m=cur();const id=m?m.id:uid('m');try{await db.doc('members/'+id).set(Object.assign({},m?Object.fromEntries(Object.entries(m).filter(([k])=>k!=='id')):{},o));S.member=id;store.set('sxn_member',id);closeOv();toast('Đã lưu hồ sơ.');}catch(err){toast('Chưa lưu được.');}}
     else if(a==='savenewperson'){const o=readProfile();if(!o.name){toast('Bạn nhập họ tên.');return;}const id=uid('m');try{await db.doc('members/'+id).set(Object.assign({history:'',meds:'',allergy:'',note:'',created:Date.now()},o));S.member=id;store.set('sxn_member',id);closeOv();toast('Đã tạo hồ sơ.');render();}catch(err){toast('Chưa lưu được.');}}
-    else if(a==='delperson'){const m=cur();if(!m)return;const vs=visitsOf(m.id);if(!await ask(`Xóa hồ sơ ${m.name} cùng ${vs.length} lần khám, toa thuốc, lịch hẹn, kết quả siêu âm và ảnh đính kèm? Không khôi phục được.`,'Xóa hồ sơ',true))return;try{for(const [col,arr] of [['visits',vs],['rx',rxOf(m.id)],['appts',apOf(m.id)],['imaging',imgOf(m.id)]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}await db.doc('members/'+m.id).delete();S.member=null;S.view='ho-so';location.hash='ho-so';toast('Đã xóa hồ sơ.');}catch(err){toast('Chưa xóa xong, bạn thử lại.');}}
+    else if(a==='delperson'){const m=cur();if(!m)return;const vs=visitsOf(m.id);if(!await backupGate('hồ sơ '+m.name))return;if(!await ask(`Xóa hồ sơ ${m.name} cùng ${vs.length} lần khám, toa thuốc, lịch hẹn, kết quả siêu âm và ảnh đính kèm? Không khôi phục được.`,'Xóa hồ sơ',true))return;try{for(const [col,arr] of [['visits',vs],['rx',rxOf(m.id)],['appts',apOf(m.id)],['imaging',imgOf(m.id)]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}await db.doc('members/'+m.id).delete();S.member=null;S.view='ho-so';location.hash='ho-so';toast('Đã xóa hồ sơ.');}catch(err){toast('Chưa xóa xong, bạn thử lại.');}}
     return;}
 });
 function openPerson(){$('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet"><div class="shead"><h2>Thêm người theo dõi</h2><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>${profileForm(null)}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-act="savenewperson">Tạo hồ sơ</button></div></div></div>`;}
@@ -1399,6 +1412,7 @@ let meta={};
 async function loadMeta(){try{const r=await LS.get('meta','app');meta=r||{id:'app'};}catch(e){meta={id:'app'};}}
 async function saveMeta(){try{await LS.putRaw('meta',Object.assign({id:'app'},meta));}catch(e){}}
 function viewSettings(el){
+  const cm=cur();
   const nV=S.visits.length,nF=[...S.visits,...S.rx,...S.appts,...S.img].reduce((n,v)=>n+(v.files||[]).length,0);
   const lb=meta.lastBackup?fmtDate(meta.lastBackup.slice(0,10)):'chưa có';
   const st=isStandalone();
@@ -1412,7 +1426,9 @@ function viewSettings(el){
     <p class="sm muted">Khôi phục sẽ gộp vào dữ liệu hiện có (lần khám trùng mã được thay bằng bản trong file). Dùng cách này để chuyển sang điện thoại mới hoặc cho người nhà cùng xem.</p></div>
   <div class="card"><h3>Riêng tư và an toàn</h3><p class="sm">Không cần tài khoản. Phiếu được đọc ngay trên máy, dữ liệu không gửi lên máy chủ nào. ${persisted===true?'<span class="ok">Trình duyệt đã đồng ý giữ dữ liệu lâu dài.</span>':`<button class="btn" data-act="persist" style="min-height:34px">Xin giữ dữ liệu lâu dài</button>`}</p>
     <p class="sm muted">App chỉ giúp ghi chép và theo dõi; đánh giá kết quả là việc của bác sĩ. Khoảng tham chiếu lấy theo phiếu khi có; phiếu thường ghi khoảng của người lớn.</p></div>
-  <div class="card"><h3>Xóa dữ liệu</h3><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, toa thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu</button></div>
+  <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, toa thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
+    <p class="sm muted" style="margin-top:10px">Muốn xóa hẳn hồ sơ này: vào tab Hồ sơ, bấm Sửa, kéo xuống bấm Xóa hồ sơ này.</p>`:'<p class="sm muted">Chưa có hồ sơ nào.</p>'}
+    ${S.members.length>1?`<details class="wipeall"><summary>Xóa dữ liệu của tất cả ${S.members.length} người</summary><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, toa thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></details>`:''}</div>
   <p class="sm muted">Sổ xét nghiệm · phiên bản ${esc(APP_VERSION)} · miễn phí. Dùng pdf.js (Mozilla) và Tesseract.js để đọc phiếu.</p></div>`;
 }
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});
@@ -1422,11 +1438,11 @@ async function exportBackup(withFiles){
     if(withFiles){toast('Đang gói ảnh/PDF phiếu…',3000);for(const f of await LS.all('files'))data.files.push({id:f.id,name:f.name,type:f.type,data:await b64(f.blob)});}
     const name=`so-xet-nghiem-sao-luu-${todayISO()}.json`;
     const file=new File([JSON.stringify(data)],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/android|iphone|ipad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:'Sao lưu Sổ xét nghiệm'});meta.lastBackup=new Date().toISOString();await saveMeta();render();return true;}catch(e){if(e&&e.name==='AbortError'){render();return false;}}}
     meta.lastBackup=new Date().toISOString();await saveMeta();
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&/android|iphone|ipad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:'Sao lưu Sổ xét nghiệm'});render();return;}catch(e){if(e&&e.name==='AbortError'){render();return;}}}
     const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
-    toast('Đã tạo file sao lưu '+name+'. Hãy cất file ở nơi an toàn.',7000);render();
-  }catch(e){toast('Chưa tạo được file sao lưu ('+(e&&e.message||'lỗi')+').',7000);}
+    toast('Đã tạo file sao lưu '+name+'. Hãy cất file ở nơi an toàn.',7000);render();return true;
+  }catch(e){toast('Chưa tạo được file sao lưu ('+(e&&e.message||'lỗi')+').',7000);return false;}
 }
 function pickRestore(){let i=$('#frestore');if(!i){i=document.createElement('input');i.type='file';i.id='frestore';i.accept='application/json,.json';i.hidden=true;document.body.appendChild(i);}i.click();}
 async function doRestore(f){
@@ -1444,8 +1460,22 @@ async function doRestore(f){
     await LS.loadAll();if(!cur()&&S.members.length)S.member=S.members[0].id;location.hash='ho-so';route();toast('Đã khôi phục dữ liệu.',5000);
   }catch(e){toast('Không khôi phục được: '+(e&&e.message||'file lỗi'),8000);}
 }
+async function wipePerson(){
+  const m=cur();if(!m)return;
+  const vs=visitsOf(m.id),rx=rxOf(m.id),ap=apOf(m.id),im=imgOf(m.id);
+  if(!await backupGate('dữ liệu của '+m.name))return;
+  const parts=[vs.length+' lần khám',rx.length+' toa thuốc',ap.length+' lịch hẹn',im.length+' kết quả siêu âm/X-quang',(m.growth||[]).length+' lần cân đo',(m.events||[]).length+' mốc điều trị'];
+  if(!await ask(`Xóa dữ liệu của ${m.name}: ${parts.join(', ')} và ảnh phiếu đính kèm? Hồ sơ vẫn giữ. Không khôi phục được nếu chưa có file sao lưu.`,'Xóa dữ liệu',true))return;
+  try{
+    for(const [col,arr] of [['visits',vs],['rx',rx],['appts',ap],['imaging',im]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}
+    const d=Object.assign({},m,{growth:[],events:[]});delete d.id;await db.doc('members/'+m.id).set(d);
+    toast('Đã xóa dữ liệu của '+m.name+'. Hồ sơ vẫn còn, bạn nạp lại phiếu được.',6000);render();
+  }catch(e){toast('Chưa xóa xong, bạn thử lại.');}
+}
 async function wipeAll(){
-  if(!await ask('Xóa TOÀN BỘ hồ sơ, lần khám và ảnh phiếu trên máy này? Không khôi phục được nếu chưa có file sao lưu.','Xóa hết',true))return;
+  if(!await backupGate('dữ liệu của tất cả mọi người'))return;
+  if(!await ask(`Xóa TOÀN BỘ dữ liệu của cả ${S.members.length} người trên máy này? Không khôi phục được nếu chưa có file sao lưu.`,'Xóa hết',true))return;
+  if(!await ask('Bạn chắc chắn xóa hết dữ liệu của mọi người?','Chắc chắn, xóa hết',true))return;
   for(const n of ['members','visits','tests','files','rx','appts','imaging'])await LS.clear(n);for(const u of FURL.values())URL.revokeObjectURL(u);FURL.clear();
   await LS.loadAll();S.member=null;toast('Đã xóa toàn bộ dữ liệu.');render();
 }
