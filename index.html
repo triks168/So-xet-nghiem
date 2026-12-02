@@ -412,7 +412,7 @@ const todayISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6
 const decComma=v=>String(v==null?'':v).trim().replace(/(\d)\.(\d)/g,'$1,$2');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function ageText(m){
-  if(m&&m.dob){const b=new Date(m.dob),n=new Date();let mo=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())mo--;const y=Math.floor(mo/12),r=mo%12;return y<6&&r?`${y} tuổi ${r} tháng`:`${y} tuổi`;}
+  if(m&&m.dob){const b=new Date(m.dob),n=new Date();let mo=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())mo--;const y=Math.floor(mo/12),r=mo%12;if(mo<1){const d=Math.max(0,Math.floor((n-b)/864e5));return d+' ngày tuổi';}if(y===0)return r+' tháng tuổi';return y<6&&r?`${y} tuổi ${r} tháng`:`${y} tuổi`;}
   return m&&m.birthYear?(new Date().getFullYear()-m.birthYear)+' tuổi':'';
 }
 
@@ -443,7 +443,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.9 (02/12/2026)';
+const APP_VERSION='2.10 (02/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -1056,11 +1056,11 @@ function renderImport(){
       <div class="prev">${I.files.map((f,i)=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)?`<div class="pdf">PDF<br>${esc(f.name.slice(0,24))}</div>`:`<img src="${I.urls[i]}" alt="Ảnh phiếu ${i+1}">`).join('')}</div>
       ${I.files.length?`<button class="chip" data-act="clearpick" style="margin-top:8px">Chọn lại</button>`:''}</div>
       <details class="shhelp"><summary>Phiếu đang nằm trong app khác (UMC Care, Zalo, email)?</summary>
-        <p class="sm muted" style="margin:6px 0 8px">Điện thoại không cho app này hiện trong bảng Chia sẻ, nên bạn lưu phiếu vào máy trước rồi chọn ở đây.</p>
+        <p class="sm muted" style="margin:6px 0 8px">iPhone không cho app này hiện trong bảng Chia sẻ, nên bạn lưu phiếu vào máy trước rồi chọn ở đây.</p>
         <p style="margin:0 0 4px"><b>iPhone</b></p>
         <ol><li>Mở phiếu PDF trong app bệnh viện, Zalo hoặc email.</li><li>Bấm <b>Chia sẻ</b> (ô vuông có mũi tên lên). Trong Zalo, bấm <b>⋯</b> rồi chọn <b>Mở bằng ứng dụng khác</b>.</li><li>Kéo xuống, chọn <b>Lưu vào Tệp</b>, bấm <b>Lưu</b>.</li><li>Quay lại đây, bấm <b>Chọn file PDF / ảnh</b>, vào mục <b>Gần đây</b> để thấy phiếu vừa lưu.</li></ol>
-        <p style="margin:8px 0 4px"><b>Android</b></p>
-        <ol><li>Mở phiếu, bấm <b>Tải xuống</b> (hoặc <b>Chia sẻ</b> rồi <b>Lưu vào thiết bị</b>).</li><li>Quay lại đây, bấm <b>Chọn file PDF / ảnh</b>, mở thư mục <b>Tải xuống</b>.</li></ol>
+        <p style="margin:8px 0 4px"><b>Android</b> (đã cài app)</p>
+        <ol><li>Mở phiếu, bấm <b>Chia sẻ</b>, chọn <b>Sổ xét nghiệm</b>. Phiếu vào thẳng app.</li><li>Nếu không thấy Sổ xét nghiệm trong danh sách: bấm <b>Tải xuống</b>, rồi quay lại đây bấm <b>Chọn file PDF / ảnh</b>, mở thư mục <b>Tải xuống</b>.</li></ol>
         <p class="sm muted" style="margin:8px 0 0">Phiếu giấy: bấm <b>Chụp ảnh phiếu</b>.</p>
       </details>
       <p class="sm muted" style="margin:10px 2px 0">Phiếu được đọc ngay trên máy này, không gửi đi đâu.</p>
