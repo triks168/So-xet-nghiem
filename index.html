@@ -391,6 +391,11 @@ input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.2
 .info .hi{color:var(--hi)}.info .lo{color:var(--lo)}.info .i-n{font-style:italic;color:var(--mute,#4c5c64)}.info .i-x{font-size:13px;color:var(--mute,#4c5c64)}
 .lk{border-bottom:1px solid var(--line,#dde3e6);padding:8px 0}.lk .info{margin:4px 0 0;background:transparent;border:0;padding:0}.lk .info>summary{font-weight:600;font-size:14.5px}
 .chip.look{border-style:dashed}
+.critb{border:2px solid #b91c1c;background:#fef2f2;color:#7f1d1d;border-radius:14px;padding:10px 12px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px}
+.critb>b{font-size:16px}.critb small{font-size:13px;color:#7f1d1d}
+.critx{all:unset;cursor:pointer;font-weight:600;font-size:15.5px;color:#7f1d1d}.critx span{color:#b91c1c;font-weight:800}
+.ind.crit{box-shadow:inset 4px 0 0 #b91c1c;background:#fef2f2}
+@media(prefers-color-scheme:dark){.critb{background:#3b0d0d;color:#fecaca;border-color:#ef4444}.critb small,.critx{color:#fecaca}.critx span{color:#fca5a5}.ind.crit{background:#3b0d0d}}
 </style>
 </head>
 <body>
@@ -458,7 +463,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.18 (03/12/2026)';
+const APP_VERSION='2.19 (03/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -566,7 +571,7 @@ function viewInd(el,m){
   for(const it of shown){
     if(it.t.group!==g){if(g!==null)html+='</div>';g=it.t.group;html+=`<div class="grp">${esc(g)}</div><div class="inds">`;}
     const isNew=S.newKeys.has(m.id+':'+it.t.id)&&it.last.vid===lastV.id;
-    html+=`<button class="ind ${isNew?'new':''}" data-test="${esc(it.t.id)}" title="${esc(it.t.name)}"><div class="nm">${esc(it.t.name)}${it.t.unit?`<small>${esc(it.t.unit)}</small>`:''}</div>
+    html+=`<button class="ind ${isNew?'new':''}${critOf(it.t,it.last.raw)?' crit':''}" data-test="${esc(it.t.id)}" title="${esc(it.t.name)}"><div class="nm">${esc(it.t.name)}${it.t.unit?`<small>${esc(it.t.unit)}</small>`:''}</div>
       <div class="sp">${it.t.type==='num'?spark(it.t,it.pts,m.sex):''}</div>
       <div class="val ${it.f}">${esc(it.last.raw)}${ARROW[it.f]}${it.last.date!==lastV.date?`<small>${esc(fmtD2(it.last.date))}</small>`:''}</div></button>`;
   }
@@ -692,7 +697,7 @@ function viewProfile(el,m){
     `<button type="button" class="tile tn-sand" data-grow="1">${lab('grow','Cân đo')}<b>${g?[g.wt?esc(g.wt)+' kg':'',g.ht?esc(g.ht)+' cm':''].filter(Boolean).join(' · '):'Chưa có'}</b><span class="t2">${g?(bmiOf(g)?'BMI '+esc(bmiOf(g))+' · ':'')+'đo '+esc(fmtD2(g.date)):(owner?'Bấm để thêm số đo':'')}</span></button>`,
     `<a class="tile tn-vio full" href="#hinh-anh">${lab('hinh-anh',esc(x&&x.modality||'Siêu âm')+' gần nhất',x?esc(fmtDate(x.date)):'')}<span class="t3l">${cl.length?cl.map(l=>`<span>${esc(l)}</span>`).join(''):(x?'Chưa ghi kết luận':'Chưa có')}</span></a>`,
     `<button type="button" class="tile tn-amb full" data-evall="1">${lab('ev','Mốc điều trị',evs.length>3?`Xem cả ${evs.length} ›`:'Xem ›')}<span class="evs">${evs.length?evs.slice(0,3).map(e=>`<span><i>${esc(fmtD2(e.date))}</i> ${esc(evLabel(e))}</span>`).join(''):`<span class="muted">Chưa có mốc nào${owner?' · bấm để thêm':''}</span>`}</span></button>`];
-  el.innerHTML=`<div class="pov"><div class="card pcard pc2"><div class="phead"><div class="av" aria-hidden="true">${esc(ini)}</div><div><h2>${esc(m.name)}</h2><div class="muted">${m.sex==='F'?'Nữ':'Nam'}${ageText(m)?' · '+esc(ageText(m)):''}${m.dob?' · sinh '+esc(fmtD2(m.dob)):''}${m.mrn?' · '+esc(m.mrn):''}</div></div>${owner?'<button class="btn" data-act="editperson">Sửa</button>':''}</div>${m.history?`<p class="phist">${esc(m.history)}</p>`:''}</div>
+  el.innerHTML=`<div class="pov">${critBanner(m)}<div class="card pcard pc2"><div class="phead"><div class="av" aria-hidden="true">${esc(ini)}</div><div><h2>${esc(m.name)}</h2><div class="muted">${m.sex==='F'?'Nữ':'Nam'}${ageText(m)?' · '+esc(ageText(m)):''}${m.dob?' · sinh '+esc(fmtD2(m.dob)):''}${m.mrn?' · '+esc(m.mrn):''}</div></div>${owner?'<button class="btn" data-act="editperson">Sửa</button>':''}</div>${m.history?`<p class="phist">${esc(m.history)}</p>`:''}</div>
   <div class="tiles tl2">${T.join('')}</div>
   <details class="dsumw"><summary>Tóm lược cho bác sĩ<small>bấm để xem chi tiết</small></summary>${docSummary(m)}</details></div>`;
 }
@@ -796,6 +801,33 @@ function closeEvent(){const r=S.evRet;S.evRet=null;$('#ov').innerHTML='';if(r){S
 /* ---------- chi tiết một chỉ số ---------- */
 let ro=null;
 function openDetail(id){S.detail=id;renderDetail();}
+// Giá trị nguy hiểm: ngưỡng thường dùng để báo bác sĩ sớm (đơn vị danh mục). [thấp, cao], null = không xét.
+const CRIT={k:[2.8,6.0],na:[125,155],glu:[2.8,25],plt:[20,1000],neu_abs:[0.5,null],wbc:[1.0,30],hgb:[70,null],ca:[1.75,3.25],ca_ion:[0.8,1.6],mg:[0.4,null],phos:[0.3,null],inr:[null,5],hco3:[10,null]};
+function critOf(t,raw){const c=t&&CRIT[t.id];if(!c)return'';const v=parseNum(raw);if(v==null)return'';if(c[0]!=null&&v<c[0])return'LL';if(c[1]!=null&&v>c[1])return'HH';return'';}
+const CRITW={LL:'rất thấp',HH:'rất cao'};
+function critItems(m){ // chỉ số có lần đo MỚI NHẤT ở mức nguy hiểm
+  const vs=seriesOf(m.id).filter(v=>!v.growth&&v.results),last={};
+  for(const v of vs)for(const id of Object.keys(CRIT))if(v.results[id]!=null&&String(v.results[id]).trim()!=='')last[id]={raw:v.results[id],date:v.date};
+  return Object.entries(last).map(([id,x])=>{const t=testById(id);return t&&critOf(t,x.raw)?{t,raw:x.raw,date:x.date,c:critOf(t,x.raw)}:null;}).filter(Boolean);
+}
+function critBanner(m){
+  const it=critItems(m);if(!it.length)return'';
+  return `<div class="critb" role="alert"><b>⚠ Nên báo bác sĩ sớm</b>${it.map(x=>`<button type="button" class="critx" data-test="${esc(x.t.id)}">${esc(shortName(x.t))} ${esc(x.raw)} <span>${CRITW[x.c]}</span> · ${esc(fmtDate(x.date))}</button>`).join('')}<small>Mức này thường cần bác sĩ xem sớm. Nếu bác sĩ đã dặn riêng thì làm theo bác sĩ.</small></div>`;
+}
+function addSafetyWarn(I){ // cảnh báo ở màn soát phiếu: giá trị nguy hiểm + phiếu có thể không đúng người
+  const cw=(I.rows||[]).filter(r=>r.on!==false&&r.tid&&r.tid!=='__new').map(r=>{const t=testById(r.tid),c=critOf(t,r.value);return c?`${shortName(t)} ${r.value} (${CRITW[c]})`:'';}).filter(Boolean);
+  const mw=matchWarn(I);
+  I.warn=[mw,cw.length?'⚠ Có giá trị nên báo bác sĩ sớm: '+cw.join(', ')+'.':'',I.warn].filter(Boolean).join(' ');
+}
+function matchWarn(I){ // so tên, năm sinh trên phiếu với hồ sơ sẽ lưu vào
+  if(!I||I.memberSel==='__new')return'';const m=S.members.find(x=>x.id===I.memberSel);if(!m)return'';
+  const a=norm(I.pName||''),b=norm(m.name||''),w=[];
+  if(a&&b&&a!==b&&!a.endsWith(b)&&!b.endsWith(a))w.push(`Tên trên phiếu là "${I.pName}", nhưng đang chọn lưu vào hồ sơ ${m.name}.`);
+  const yb=String(m.dob||m.birthYear||'').slice(0,4);
+  if(I.pDob&&/^\d{4}$/.test(yb)&&I.pDob!==yb)w.push(`Năm sinh trên phiếu là ${I.pDob}, hồ sơ ${m.name} ghi ${yb}.`);
+  return w.join(' ');
+}
+
 // "Chỉ số này là gì": thông tin cơ bản (info.js); dòng ứng với kết quả mới nhất (cao/thấp) được tô đậm
 function infoHTML(t,f,open){
   const a=window.SxnInfo&&SxnInfo.get(t.id);if(!a)return'';
@@ -852,6 +884,7 @@ function renderDetail(){
     <div class="shead"><div><div class="muted sm">${esc(m.name)} · ${esc(t.group)}</div><h2>${esc(t.name)}</h2><div class="muted sm">${esc(t.unit)}${rangeText(t,m.sex,lref)?' · tham chiếu '+esc(rangeText(t,m.sex,lref)):''}</div></div>
     <div class="row" style="flex-wrap:nowrap">${nav.length>1?`<button class="btn" data-step="-1" aria-label="Chỉ số trước">‹</button><span class="sm muted navc">${pos+1}/${nav.length}</span><button class="btn" data-step="1" aria-label="Chỉ số sau">›</button>`:''}<button class="btn x" data-close="1" aria-label="Đóng">✕</button></div></div>
     ${infoHTML(t,num.length?flagOf(t,num[num.length-1].raw,m.sex,num[num.length-1].ref):(pts.length?flagOf(t,pts[pts.length-1].raw,m.sex,pts[pts.length-1].ref):''),store.get('sxn_info')==='1')}
+    ${(()=>{const L=pts.length?pts[pts.length-1]:null,c=L?critOf(t,L.raw):'';return c?`<div class="critb" role="alert"><b>⚠ Lần đo gần nhất ${esc(L.raw)} là mức ${CRITW[c]}: nên báo bác sĩ sớm.</b></div>`:'';})()}
     ${stats}
     ${num.length?`<div class="fig"><svg id="bigc" role="img" aria-label="Biểu đồ ${esc(t.name)} theo thời gian"></svg></div><p class="sm muted" style="margin:6px 2px 0">Vùng xanh nhạt là khoảng tham chiếu. Chấm cam = cao, chấm xanh dương = thấp.${visEv.length?' Vạch vàng có số là mốc điều trị.':''}</p>`:''}
     <div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mốc điều trị${visEv.length?' trên biểu đồ':''}</h3><button class="btn" data-act="evaddd" style="min-height:34px">+ Thêm mốc</button></div>${visEv.length?evListHTML(m,visEv,false):`<p class="sm muted" style="margin:6px 0 0">${allEv.length?'Không có mốc nào trong khoảng thời gian của biểu đồ này.':'Chưa có mốc nào. Thêm mốc như đổi liều thuốc để thấy chỉ số thay đổi trước và sau.'}</p>`}</div>
@@ -1266,6 +1299,7 @@ function toReview(d){
   let mem=S.members.find(m=>p.name&&norm(m.name)===norm(p.name));
   I.memberSel=mem?mem.id:(p.name?'__new':(S.member||'__new'));
   I.newMember={name:p.name||'',dob:/^\d{4}-\d{2}-\d{2}$/.test(p.dob||'')?p.dob:'',sex:p.sex==='F'?'F':'M'};
+  I.pName=p.name||'';I.pDob=/^\d{4}/.test(String(p.dob||''))?String(p.dob).slice(0,4):'';
   I.noDate=!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'');I.date=I.noDate?'':d.date;
   I.place=d.place||'';I.doctor=d.doctor||'';
   I.note=[d.urgent?'[KHẨN]':'',d.diagnosis?'Chẩn đoán: '+d.diagnosis+'.':'',d.advice?'Lời dặn: '+d.advice:'',d.sampleId?'Mã phiếu: '+d.sampleId+'.':'',d.notes||''].filter(Boolean).join(' ');
@@ -1288,6 +1322,7 @@ function toReview(d){
   const dw=I.noDate?'Chưa đọc được ngày lấy mẫu trên phiếu này: bạn chọn ngày theo phiếu. ':'';
   I.warn=qw+dw+(I.kind==='visit'?'Phiếu này không có bảng xét nghiệm (phiếu khám hoặc toa thuốc). App đã lấy '+[onlyVit?'sinh hiệu':'',d.diagnosis?'chẩn đoán':'',d.advice?'lời dặn':'',I.appt?'lịch tái khám':''].filter(Boolean).join(', ')+'. Bạn kiểm lại rồi bấm Lưu. Thuốc trong toa thì nhập ở tab Toa thuốc.'
     :rows.length?'':'Không tìm thấy chỉ số nào trên phiếu. Bạn chụp lại thẳng và rõ hơn, hoặc bấm "+ Thêm dòng" để nhập tay.');
+  addSafetyWarn(I);
   renderImport();
 }
 function nextQueued(I,mid,msg){
@@ -1303,6 +1338,7 @@ async function saveImport(){
   const ap=I.appt&&I.appt.on&&/^\d{4}-\d{2}-\d{2}$/.test(I.appt.date||'')?I.appt:null;
   if(!rows.length&&!ap){toast('Chưa có chỉ số nào được chọn.');return;}
   if(I.memberSel==='__new'&&!(I.newMember&&I.newMember.name&&I.newMember.name.trim())){toast('Bạn nhập họ tên cho hồ sơ mới.');return;}
+  {const mw=matchWarn(I);if(mw&&!await ask(mw+' Vẫn lưu vào hồ sơ này?','Vẫn lưu'))return;}
   I.step='saving';renderImport();
   try{
     let mid=I.memberSel;
