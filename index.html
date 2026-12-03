@@ -383,6 +383,14 @@ main:has(.pov){padding-bottom:8px}
 input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.25)}
 .wipeall{margin-top:16px;border-top:1px solid var(--line,#dde3e6);padding-top:12px}.wipeall>summary{cursor:pointer;color:var(--mute,#5b6b73);font-size:15px}
 .dlg .col{display:flex;flex-direction:column;gap:8px}.dlg .col .btn{width:100%}
+.info{background:var(--card2,#eef5f6);border:1px solid var(--line,#dde3e6);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:15.5px;line-height:1.45}
+.info>summary{color:var(--brand,#0b5563);cursor:pointer;display:flex;gap:8px;align-items:baseline;min-width:0}
+.info>summary b{flex:none}.info .i-s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute,#4c5c64);font-size:14.5px}
+.info[open] .i-s{display:none}
+.info p{margin:6px 0 0}.info .i-d{font-weight:500}.info .i-r{color:var(--mute,#4c5c64)}.info .i-r.on{color:inherit;font-weight:600}
+.info .hi{color:var(--hi)}.info .lo{color:var(--lo)}.info .i-n{font-style:italic;color:var(--mute,#4c5c64)}.info .i-x{font-size:13px;color:var(--mute,#4c5c64)}
+.lk{border-bottom:1px solid var(--line,#dde3e6);padding:8px 0}.lk .info{margin:4px 0 0;background:transparent;border:0;padding:0}.lk .info>summary{font-weight:600;font-size:14.5px}
+.chip.look{border-style:dashed}
 </style>
 </head>
 <body>
@@ -397,6 +405,7 @@ input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.2
 <main id="app"><div class="spin" aria-label="Đang tải"></div></main>
 <div id="ov"></div>
 <script src="catalog.js"></script>
+<script src="info.js"></script>
 <script src="units.js"></script>
 <script src="reader.js"></script>
 <script>
@@ -449,7 +458,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.17 (02/12/2026)';
+const APP_VERSION='2.18 (03/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -552,7 +561,7 @@ function viewInd(el,m){
   const fl=S.filter;
   const shown=items.filter(i=>fl==='all'||(fl==='abn'?i.f:i.t.group===fl));
   let html=`<p class="common stk">Số mới nhất của từng chỉ số, đo ngày <b>${esc(fmtDate(lastV.date))}</b> (trừ khi ghi ngày khác).</p><div class="chips" role="tablist">`+
-    [['all','Tất cả ('+items.length+')'],['abn','Ngoài tham chiếu ('+nAb+')'],...groupsPresent.map(g=>[g,g])].map(([k,l])=>`<button class="chip ${fl===k?'on':''}" data-filter="${esc(k)}">${esc(l)}</button>`).join('')+`</div>`;
+    [['all','Tất cả ('+items.length+')'],['abn','Ngoài tham chiếu ('+nAb+')'],...groupsPresent.map(g=>[g,g])].map(([k,l])=>`<button class="chip ${fl===k?'on':''}" data-filter="${esc(k)}">${esc(l)}</button>`).join('')+`<button class="chip look" data-act="lookup">Tra cứu chỉ số</button></div>`;
   let g=null;
   for(const it of shown){
     if(it.t.group!==g){if(g!==null)html+='</div>';g=it.t.group;html+=`<div class="grp">${esc(g)}</div><div class="inds">`;}
@@ -787,6 +796,35 @@ function closeEvent(){const r=S.evRet;S.evRet=null;$('#ov').innerHTML='';if(r){S
 /* ---------- chi tiết một chỉ số ---------- */
 let ro=null;
 function openDetail(id){S.detail=id;renderDetail();}
+// "Chỉ số này là gì": thông tin cơ bản (info.js); dòng ứng với kết quả mới nhất (cao/thấp) được tô đậm
+function infoHTML(t,f,open){
+  const a=window.SxnInfo&&SxnInfo.get(t.id);if(!a)return'';
+  const [d,hi,lo,nt]=a;
+  return `<details class="info"${open?' open':''}><summary><b>Chỉ số này là gì?</b><span class="i-s">${esc(d)}</span></summary><p class="i-d">${esc(d)}</p>
+    ${hi?`<p class="i-r ${f==='H'||f==='A'?'on':''}"><b class="hi">↑ Cao:</b> ${esc(hi)}</p>`:''}${lo?`<p class="i-r ${f==='L'?'on':''}"><b class="lo">↓ Thấp:</b> ${esc(lo)}</p>`:''}
+    ${nt?`<p class="i-n">${esc(nt)}</p>`:''}<p class="i-x">Thông tin chung để tham khảo. Kết quả của bạn cần bác sĩ điều trị đánh giá.</p></details>`;
+}
+const normW=(s,keep)=>{let x=String(s||'').normalize('NFC').toLowerCase();if(!keep)x=x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');return ' '+x.replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';};
+function lookupList(q){
+  const k=norm(q),keep=/[^\x00-\x7f]/.test(q||''),ph=normW(q,keep).trim(); // gõ có dấu thì so có dấu ("mỡ" ≠ "mô")
+  const sc=t=>{if(!k)return 1;const a=SxnInfo.get(t.id);
+    if(normW([t.name,t.shortName||'',...(t.aliases||[])].join(' '),keep).includes(' '+ph))return 4; // tên: khớp đầu chữ
+    if(normW(a[0]+' '+t.group,keep).includes(' '+ph+' '))return 3;                                 // đo gì: khớp nguyên cụm
+    return normW(a.slice(1).join(' '),keep).includes(' '+ph+' ')?1:0;};                           // cao/thấp/lưu ý
+  const ts=sortedTests().filter(t=>window.SxnInfo&&SxnInfo.get(t.id)).map(t=>({t,s:sc(t)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.t);
+  if(!ts.length)return '<p class="muted" style="padding:8px 2px">Không thấy chỉ số nào khớp. Thử gõ tên ngắn, ví dụ "ALT", "đường", "sắt".</p>';
+  let g=null,h='';
+  for(const t of ts){if(!k&&t.group!==g){g=t.group;h+=`<div class="grp">${esc(g)}</div>`;}
+    h+=`<div class="lk"><div class="lkh"><b>${esc(t.name)}</b>${t.unit?` <small class="muted">${esc(t.unit)}</small>`:''}</div>${infoHTML(t,'',!!k).replace('<details class="info"','<details class="info lki"')}</div>`;}
+  return h;
+}
+function openLookup(){
+  closeOv();
+  $('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet" role="dialog" aria-label="Tra cứu chỉ số">
+    <div class="shead"><div><h2>Tra cứu chỉ số</h2><div class="muted sm">Gõ tên chỉ số để xem nhanh nó là gì, cao hay thấp thường do đâu.</div></div><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>
+    <input id="lq" type="search" placeholder="Ví dụ: ALT, creatinin, đường, sắt…" autocomplete="off" style="width:100%;margin:4px 0 10px">
+    <div id="lklist">${lookupList('')}</div></div></div>`;
+}
 function closeOv(){if(ro){ro.disconnect();ro=null;}$('#ov').innerHTML='';S.detail=null;}
 function detailNav(m){const vs=seriesOf(m.id);return sortedTests().filter(t=>vs.some(v=>hasVal(v,t.id))).map(t=>t.id);}
 function renderDetail(){
@@ -813,6 +851,7 @@ function renderDetail(){
   $('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet" role="dialog" aria-label="${esc(t.name)}">
     <div class="shead"><div><div class="muted sm">${esc(m.name)} · ${esc(t.group)}</div><h2>${esc(t.name)}</h2><div class="muted sm">${esc(t.unit)}${rangeText(t,m.sex,lref)?' · tham chiếu '+esc(rangeText(t,m.sex,lref)):''}</div></div>
     <div class="row" style="flex-wrap:nowrap">${nav.length>1?`<button class="btn" data-step="-1" aria-label="Chỉ số trước">‹</button><span class="sm muted navc">${pos+1}/${nav.length}</span><button class="btn" data-step="1" aria-label="Chỉ số sau">›</button>`:''}<button class="btn x" data-close="1" aria-label="Đóng">✕</button></div></div>
+    ${infoHTML(t,num.length?flagOf(t,num[num.length-1].raw,m.sex,num[num.length-1].ref):(pts.length?flagOf(t,pts[pts.length-1].raw,m.sex,pts[pts.length-1].ref):''),store.get('sxn_info')==='1')}
     ${stats}
     ${num.length?`<div class="fig"><svg id="bigc" role="img" aria-label="Biểu đồ ${esc(t.name)} theo thời gian"></svg></div><p class="sm muted" style="margin:6px 2px 0">Vùng xanh nhạt là khoảng tham chiếu. Chấm cam = cao, chấm xanh dương = thấp.${visEv.length?' Vạch vàng có số là mốc điều trị.':''}</p>`:''}
     <div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mốc điều trị${visEv.length?' trên biểu đồ':''}</h3><button class="btn" data-act="evaddd" style="min-height:34px">+ Thêm mốc</button></div>${visEv.length?evListHTML(m,visEv,false):`<p class="sm muted" style="margin:6px 0 0">${allEv.length?'Không có mốc nào trong khoảng thời gian của biểu đồ này.':'Chưa có mốc nào. Thêm mốc như đổi liều thuốc để thấy chỉ số thay đổi trước và sau.'}</p>`}</div>
@@ -1030,6 +1069,8 @@ async function formAct(el){
   else if(a==='fsave')formSave();
   else if(a==='fclose'){(F.urls||[]).forEach(u=>u&&URL.revokeObjectURL(u));S.f=null;closeOv();}
 }
+document.addEventListener('input',e=>{if(e.target.id==='lq'){const l=document.getElementById('lklist');if(l)l.innerHTML=lookupList(e.target.value);}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('info')&&!d.classList.contains('lki'))store.set('sxn_info',d.open?'1':'0');},true);
 document.addEventListener('input',e=>{const F=S.f,t=e.target;if(!F||!t.closest('#ov'))return;
   if(t.dataset.f)F.d[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
   else if(t.dataset.ik){const w=t.closest('[data-it]');if(w&&F.d.items[+w.dataset.it])F.d.items[+w.dataset.it][t.dataset.ik]=t.value;}
@@ -1339,6 +1380,7 @@ document.addEventListener('click',async e=>{
     else if(a==='wipe'){wipeAll();}
     else if(a==='wipeperson'){wipePerson();}
     else if(a==='evadd'){openEvent(null);}
+    else if(a==='lookup'){openLookup();}
     else if(a==='evaddd'){const d=S.detail;closeOv();openEvent(null,d);}
     else if(a==='evsave'){saveEvent(false);}
     else if(a==='evdel'){saveEvent(true);}
