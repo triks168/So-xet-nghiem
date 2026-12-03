@@ -28,6 +28,31 @@
     return keep.join(' ');
   }
 
+  // ---- lời dặn / ghi chú của bác sĩ ----
+  const ADV_LABEL = /^\s*(Lời\s*dặn|Dặn\s*dò|Hướng\s*dẫn|Ghi\s*chú|Nhận\s*xét|Kết\s*luận|Đề\s*nghị|Lưu\s*ý|Chế\s*độ\s*ăn|Tư\s*vấn)\s*[:：]\s*/i;
+  const ADV_STOP = /^\s*(\*|Tái\s*khám|Ngày\s*(ký|hẹn|in)|Hẹn\s*(tái\s*khám|khám)|(ThS|TS|PGS|BS|Bác\s*sĩ)\b[^:]*$|Chẩn\s*đoán|Sinh\s*hiệu|Họ\s*(và\s*)?tên|Người\s*(ký|thực\s*hiện|duyệt)|Kỹ\s*thuật\s*viên|Khoa\b|Nhân\s*viên)/i;
+  const ADV_JUNK = /BHYT|bảo\s*hiểm|đăng\s*ký\s*tái\s*khám|ứng\s*dụng|UMC\s*Care|quét\s*mã|thanh\s*toán|viện\s*phí|điện\s*thoại|hỗ\s*trợ|đơn\s*thuốc\s*dùng\s*một\s*lần|có\s*giá\s*trị|Signature|kết\s*quả\s*ngoài\s*khoảng|khoảng\s*tham\s*chiếu|trang\s*\d|website|www\.|http/i;
+  function adviceOf(T) {
+    const lines = String(T || '').split('\n'), items = [];
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(ADV_LABEL); if (!m) continue;
+      const block = [lines[i].slice(m[0].length)];
+      for (let j = i + 1; j < lines.length && j <= i + 14; j++) {
+        const l = lines[j]; if (!l.trim() || ADV_STOP.test(l) || ADV_LABEL.test(l)) break; block.push(l);
+      }
+      let cur = '';
+      const push = () => { const x = cur.replace(/\s+/g, ' ').replace(/[;,\s]+$/, '').trim(); if (x.length >= 3 && !ADV_JUNK.test(x) && !items.includes(x)) items.push(x); cur = ''; };
+      for (const raw of block) {
+        const l = raw.trim(); if (!l) continue;
+        const prevUp = /[\p{Lu}]{2,}$/u.test(cur), thisUp = l === l.toUpperCase() && /\p{Lu}/u.test(l) && l.split(/\s+/).length <= 3;
+        const cont = cur && (/^[\p{Ll}(\[,;–-]/u.test(l) || (prevUp && thisUp) || /[,(\[–-]$/.test(cur) || /\b(các|có|và|của|cho|với|dù|đã|được|để)$/i.test(cur));
+        if (cont) cur += ' ' + l; else { if (cur) push(); cur = l; }
+      }
+      if (cur) push();
+    }
+    return items.slice(0, 15);
+  }
+
   // chữ theo từng cột: phiếu khám/toa thường chia 2 cột; ghép theo dòng sẽ trộn 2 cột vào nhau
   function columnText(pages) {
     const out = [];
@@ -243,7 +268,9 @@
         out.followUp = { date: isoOf(dd), purpose: purpose.slice(0, 120) };
       }
     }
-    if ((m = CT.match(/Lời\s*dặn\s*[:：]\s*([^\n]+(?:\n(?!\s*(?:Tái\s*khám|\*|Ngày\s*ký))[^\n]+){0,8})/i))) out.advice = m[1].replace(/\s*\n\s*/g, ' ').slice(0, 400);
+    // lời dặn, ghi chú, nhận xét, đề nghị của bác sĩ: mỗi ý một dòng, bỏ câu hành chính
+    out.adviceItems = adviceOf(CT);
+    if (out.adviceItems.length) out.advice = out.adviceItems.join('; ');
     const placeL = T.split('\n').find(l => /^\s*(BỆNH\s*VIỆN|BV\b|PHÒNG\s*KHÁM|TRUNG\s*TÂM|PHÒNG\s*XÉT\s*NGHIỆM|VIỆN\b|PK\b)/i.test(l));
     if (placeL) { const toks = placeL.trim().split(/\s+/), keep = []; for (const w of toks) { if (!/^[A-Za-zÀ-ỹ.()\-&,]+$/.test(w)) break; keep.push(w); } out.place = keep.join(' ').slice(0, 80); }
 

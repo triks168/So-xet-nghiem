@@ -396,6 +396,9 @@ input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.2
 .critx{all:unset;cursor:pointer;font-weight:600;font-size:15.5px;color:#7f1d1d}.critx span{color:#b91c1c;font-weight:800}
 .ind.crit{box-shadow:inset 4px 0 0 #b91c1c;background:#fef2f2}
 @media(prefers-color-scheme:dark){.critb{background:#3b0d0d;color:#fecaca;border-color:#ef4444}.critb small,.critx{color:#fecaca}.critx span{color:#fca5a5}.ind.crit{background:#3b0d0d}}
+.vadv{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px}.vadv .vh{color:#8a5a12}.vadv ul{margin:4px 0 0;padding-left:20px}.vadv li{margin:3px 0}
+.f.adv textarea{background:#fffdf5}
+@media(prefers-color-scheme:dark){.vadv{background:#2e2410;border-color:#5c4a1e}.vadv .vh{color:#f0c674}.f.adv textarea{background:inherit}}
 </style>
 </head>
 <body>
@@ -463,7 +466,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.19 (03/12/2026)';
+const APP_VERSION='2.20 (03/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -623,6 +626,7 @@ function viewVisits(el,m){
       ${ab.length?`<div class="vlist">${ab.map(a=>{const r=rangeText(a.t,m.sex,refOf(v,a.t.id));return `<button type="button" class="vrow" data-test="${esc(a.t.id)}"><span>${esc(a.t.name)}</span><b class="${a.f}">${esc(a.val)}${ARROW[a.f]}</b><small>${r?esc(r):''}</small></button>`;}).join('')}</div>`:''}</div>
     ${im.map(x=>{const ls=String(x.conclusion||'').split('\n').map(l=>l.replace(/^[\s\-–•]+/,'').trim()).filter(Boolean);return `<a class="vsec vimg" href="#hinh-anh"><div class="vh">${esc(x.modality||'Hình ảnh')}${x.date!==v.date?' · '+esc(fmtDate(x.date)):''}</div>${ls.length?ls.map(l=>`<div>${esc(l)}</div>`).join(''):'<div class="muted">Chưa ghi kết luận</div>'}</a>`;}).join('')}
     ${fs.length?`<div class="vfs">${fs.map((f,i)=>`<button type="button" class="vf" data-openfile="${esc(f.id)}" data-title="Phiếu kết quả ${esc(fmtDate(v.date))}${fs.length>1?' ('+(i+1)+')':''}">${FILE_IC}<span>${fs.length>1?'Phiếu '+(i+1):'Xem phiếu gốc'}</span></button>`).join('')}</div>`:''}
+    ${(v.advice||[]).length?`<div class="vsec vadv"><div class="vh">Bác sĩ dặn</div><ul>${v.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
     ${v.note?`<details class="vn"><summary>Ghi chú phiếu</summary><p>${esc(v.note)}</p></details>`:''}
     ${k===0&&vs.length>1?'<div class="vmore">Kéo xuống để xem các lần trước ↓</div>':''}</div>`;}).join(''):'<div class="card empty muted">Chưa có lần khám nào.</div>');
 }
@@ -641,6 +645,7 @@ function docSummary(m){
   if(x){const ls=String(x.conclusion||'').split('\n').map(l=>l.replace(/^[\s\-–•]+/,'').trim()).filter(Boolean);
     const ms=sortedTests().filter(t=>x.results&&x.results[t.id]!=null&&x.results[t.id]!=='').map(t=>`${esc(t.name)} ${esc(x.results[t.id])}${t.unit?' '+esc(t.unit):''}`);
     h+=sec(`${esc(x.modality||'Siêu âm, X-quang')} gần nhất · ${esc(fmtDate(x.date))}`,ls.map(l=>`<div>${esc(l)}</div>`).join('')+(ms.length?`<div class="muted sm" style="margin-top:4px">${ms.join(' · ')}</div>`:''));}
+  {const va=vs.filter(v=>(v.advice||[]).length).slice(-1)[0];if(va)h+=sec(`Bác sĩ dặn · ${esc(fmtDate(va.date))}`,`<ul style="margin:0;padding-left:20px">${va.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`);}
   if(na)h+=sec('Hẹn tái khám',`<div>${esc(fmtDate(na.date))}${na.time?' lúc '+esc(na.time):''}${na.purpose?' · '+esc(na.purpose):''}</div>`);
   return h+`<p class="muted sm" style="margin:10px 0 0">Lập từ Sổ xét nghiệm ngày ${esc(fmtDate(todayISO()))}. Khoảng tham chiếu theo phiếu của phòng xét nghiệm (thường là khoảng người lớn).</p></div>`;
 }
@@ -1131,7 +1136,7 @@ function toast(msg,ms){document.querySelectorAll('.toast').forEach(x=>x.remove()
 function openImport(editVisit){
   closeOv();
   if(editVisit){const m=S.members.find(x=>x.id===editVisit.memberId);
-    S.imp={step:'review',editId:editVisit.id,memberSel:editVisit.memberId,date:editVisit.date,place:editVisit.place||'',doctor:editVisit.doctor||'',note:editVisit.note||'',files:[],keepFiles:editVisit.files||[],
+    S.imp={step:'review',editId:editVisit.id,memberSel:editVisit.memberId,date:editVisit.date,place:editVisit.place||'',doctor:editVisit.doctor||'',note:editVisit.note||'',advice:(editVisit.advice||[]).join('\n'),files:[],keepFiles:editVisit.files||[],
       rows:Object.keys(editVisit.results||{}).map(id=>({on:true,label:(testById(id)||{name:id}).name,tid:id,value:editVisit.results[id],ref:refOf(editVisit,id)||'',unit:(testById(id)||{}).unit||'',star:false})),sexHint:m?m.sex:'M'};
   }else S.imp={step:'pick',files:[],rows:[]};
   renderImport();
@@ -1171,7 +1176,8 @@ function renderImport(){
       ${I.memberSel==='__new'?`<label class="f">Họ tên<input id="i_nname" value="${esc((I.newMember||{}).name||'')}"></label><label class="f">Ngày sinh<input id="i_ndob" type="date" value="${esc((I.newMember||{}).dob||'')}"></label><label class="f">Giới tính<select id="i_nsex"><option value="M">Nam</option><option value="F" ${(I.newMember||{}).sex==='F'?'selected':''}>Nữ</option></select></label>`:''}
       <label class="f">Nơi khám<input id="i_place" value="${esc(I.place||'')}"></label>
       <label class="f">${I.kind==='visit'?'Bác sĩ khám':'Bác sĩ chỉ định'}<input id="i_doc" value="${esc(I.doctor||'')}"></label>
-      <label class="f" style="grid-column:1/-1">Ghi chú (chẩn đoán, thuốc, lời dặn…)<textarea id="i_note">${esc(I.note||'')}</textarea></label></div>
+      <label class="f adv" style="grid-column:1/-1">Bác sĩ dặn, lưu ý <small class="muted">(mỗi dòng một ý)</small><textarea id="i_adv" rows="${Math.min(10,Math.max(3,String(I.advice||'').split('\n').reduce((n,l)=>n+Math.ceil((l.length+1)/34),0)+1))}" placeholder="Ví dụ: Tập vận động có trợ giúp; Nhịn ăn trước khi lấy máu…">${esc(I.advice||'')}</textarea></label>
+      <label class="f" style="grid-column:1/-1">Ghi chú (chẩn đoán, mã phiếu…)<textarea id="i_note">${esc(I.note||'')}</textarea></label></div>
       ${I.appt?`<div class="apbox"><label class="ck"><input type="checkbox" id="i_apon" ${I.appt.on?'checked':''}> <b>Thêm vào lịch tái khám</b></label><div class="grid2"><label class="f">Ngày hẹn<input id="i_apdate" type="date" value="${esc(I.appt.date||'')}"></label><label class="f">Nội dung<input id="i_appur" value="${esc(I.appt.purpose||'')}"></label></div></div>`:''}
       ${dup?`<p class="note" style="margin-bottom:0">Đã có lần khám ngày ${esc(fmtDate(I.date))}. Khi lưu, các chỉ số này sẽ được gộp vào lần khám đó.</p>`:''}</div>
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${nOn} chỉ số · ${flags} ngoài tham chiếu${I.editId?'':` <span class="muted sm">(phiếu đánh dấu *: ${stars})</span>`}</h3><button class="btn" data-act="addrow">+ Thêm dòng</button></div>
@@ -1198,7 +1204,7 @@ function syncImpFields(){
   const I=S.imp;if(!I||(I.step!=='review'&&I.step!=='saving'))return;
   const g=id=>{const e=document.getElementById(id);return e?e.value:undefined;};
   const v=g('i_mem');if(v!==undefined)I.memberSel=v;
-  for(const [k,id] of [['date','i_date'],['place','i_place'],['doctor','i_doc'],['note','i_note']]){const x=g(id);if(x!==undefined)I[k]=x;}
+  for(const [k,id] of [['date','i_date'],['place','i_place'],['doctor','i_doc'],['note','i_note'],['advice','i_adv']]){const x=g(id);if(x!==undefined)I[k]=x;}
   if(I.appt){const c=document.getElementById('i_apon');if(c)I.appt.on=c.checked;const d=g('i_apdate');if(d!==undefined)I.appt.date=d;const pu=g('i_appur');if(pu!==undefined)I.appt.purpose=pu;}
   if(I.memberSel==='__new'){I.newMember=I.newMember||{};const a=g('i_nname'),b=g('i_ndob'),c=g('i_nsex');if(a!==undefined)I.newMember.name=a;if(b!==undefined)I.newMember.dob=b;if(c!==undefined)I.newMember.sex=c;}
 }
@@ -1249,7 +1255,7 @@ async function doRead(){
     if(!alive())return;
     setProg('Đang ghép kết quả…',0.99);
     const tests=sortedTests().filter(t=>t.group!=='Siêu âm');
-    const mergeInto=(a,b)=>{const have=new Set(a.results.map(r=>r.testId).filter(Boolean));for(const r of b.results)if(!r.testId||!have.has(r.testId))a.results.push(r);for(const k of ['date','place','doctor','diagnosis','sampleId','followUp','advice'])if(!a[k])a[k]=b[k];if(!a.patient.name)a.patient=b.patient;a.vitals=Object.assign({},b.vitals,a.vitals);a.headerFound=a.headerFound||b.headerFound;if(b.mode==='ocr')a.mode='ocr';return a;};
+    const mergeInto=(a,b)=>{const have=new Set(a.results.map(r=>r.testId).filter(Boolean));for(const r of b.results)if(!r.testId||!have.has(r.testId))a.results.push(r);for(const k of ['date','place','doctor','diagnosis','sampleId','followUp','advice'])if(!a[k])a[k]=b[k];if(!a.patient.name)a.patient=b.patient;a.adviceItems=[...(a.adviceItems||[]),...(b.adviceItems||[])].filter((x,i,r)=>r.indexOf(x)===i);a.vitals=Object.assign({},b.vitals,a.vitals);a.headerFound=a.headerFound||b.headerFound;if(b.mode==='ocr')a.mode='ocr';return a;};
     // mỗi file đọc riêng: nhiều file có thể là nhiều đợt khám khác nhau
     const per=[];
     for(let fi=0;fi<nF;fi++){
@@ -1302,9 +1308,10 @@ function toReview(d){
   I.pName=p.name||'';I.pDob=/^\d{4}/.test(String(p.dob||''))?String(p.dob).slice(0,4):'';
   I.noDate=!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'');I.date=I.noDate?'':d.date;
   I.place=d.place||'';I.doctor=d.doctor||'';
-  I.note=[d.urgent?'[KHẨN]':'',d.diagnosis?'Chẩn đoán: '+d.diagnosis+'.':'',d.advice?'Lời dặn: '+d.advice:'',d.sampleId?'Mã phiếu: '+d.sampleId+'.':'',d.notes||''].filter(Boolean).join(' ');
+  I.note=[d.urgent?'[KHẨN]':'',d.diagnosis?'Chẩn đoán: '+d.diagnosis+'.':'',d.sampleId?'Mã phiếu: '+d.sampleId+'.':'',d.notes||''].filter(Boolean).join(' ');
+  I.advice=(d.adviceItems||[]).join('\n');
   const onlyVit=rows.length>0&&rows.every(r=>r.src==='vitals');
-  I.kind=(!rows.length||onlyVit)&&(d.diagnosis||d.followUp||onlyVit)?'visit':'lab';
+  I.kind=(!rows.length||onlyVit)&&(d.diagnosis||d.followUp||onlyVit||(d.adviceItems||[]).length)?'visit':'lab';
   I.appt=d.followUp&&/^\d{4}-\d{2}-\d{2}$/.test(d.followUp.date)?{on:true,date:d.followUp.date,purpose:d.followUp.purpose||'Tái khám'}:null;
   I.sampleId=d.sampleId||'';I.rows=rows;I.step='review';
   // kiểm hợp lý: sai dấu thập phân, lệch xa lần trước, cờ không khớp dấu * của phiếu
@@ -1320,7 +1327,7 @@ function toReview(d){
   }
   const qw=I.qn>1?`Bạn chọn ${I.allFiles.length} file, app tách thành ${I.qn} lần khám theo ngày trên phiếu. Đây là phiếu ${I.qi}/${I.qn}: kiểm rồi bấm Lưu, app chuyển sang phiếu kế tiếp. `:'';
   const dw=I.noDate?'Chưa đọc được ngày lấy mẫu trên phiếu này: bạn chọn ngày theo phiếu. ':'';
-  I.warn=qw+dw+(I.kind==='visit'?'Phiếu này không có bảng xét nghiệm (phiếu khám hoặc toa thuốc). App đã lấy '+[onlyVit?'sinh hiệu':'',d.diagnosis?'chẩn đoán':'',d.advice?'lời dặn':'',I.appt?'lịch tái khám':''].filter(Boolean).join(', ')+'. Bạn kiểm lại rồi bấm Lưu. Thuốc trong toa thì nhập ở tab Toa thuốc.'
+  I.warn=qw+dw+(I.kind==='visit'?'Phiếu này không có bảng xét nghiệm (phiếu khám hoặc toa thuốc). App đã lấy '+[onlyVit?'sinh hiệu':'',d.diagnosis?'chẩn đoán':'',(d.adviceItems||[]).length?'lời dặn của bác sĩ ('+d.adviceItems.length+' ý)':'',I.appt?'lịch tái khám':''].filter(Boolean).join(', ')+'. Bạn kiểm lại rồi bấm Lưu. Thuốc trong toa thì nhập ở tab Toa thuốc.'
     :rows.length?'':'Không tìm thấy chỉ số nào trên phiếu. Bạn chụp lại thẳng và rõ hơn, hoặc bấm "+ Thêm dòng" để nhập tay.');
   addSafetyWarn(I);
   renderImport();
@@ -1336,7 +1343,8 @@ async function saveImport(){
   if(!I.date){toast('Bạn chọn ngày lấy mẫu.');return;}
   const rows=I.rows.filter(r=>r.on&&r.tid&&String(r.value).trim());
   const ap=I.appt&&I.appt.on&&/^\d{4}-\d{2}-\d{2}$/.test(I.appt.date||'')?I.appt:null;
-  if(!rows.length&&!ap){toast('Chưa có chỉ số nào được chọn.');return;}
+  const adv=String(I.advice||'').split('\n').map(x=>x.replace(/^[\s\-–•·]+/,'').trim()).filter(Boolean);
+  if(!rows.length&&!ap&&!adv.length){toast('Chưa có chỉ số nào được chọn.');return;}
   if(I.memberSel==='__new'&&!(I.newMember&&I.newMember.name&&I.newMember.name.trim())){toast('Bạn nhập họ tên cho hồ sơ mới.');return;}
   {const mw=matchWarn(I);if(mw&&!await ask(mw+' Vẫn lưu vào hồ sơ này?','Vẫn lưu'))return;}
   I.step='saving';renderImport();
@@ -1344,7 +1352,7 @@ async function saveImport(){
     let mid=I.memberSel;
     if(mid==='__new'){mid=uid('m');const nm=I.newMember;await db.doc('members/'+mid).set({name:nm.name.trim(),dob:nm.dob||'',birthYear:nm.dob?+nm.dob.slice(0,4):'',sex:nm.sex||'M',history:'',meds:'',allergy:'',note:'',created:Date.now()});}
     if(ap)await db.doc('appts/'+uid('ap')).set({memberId:mid,date:ap.date,time:'',place:I.place||'',room:'',doctor:I.doctor||'',purpose:(ap.purpose||'Tái khám').trim(),prep:'',note:'',done:false,files:[],updated:Date.now()});
-    if(!rows.length){S.member=mid;store.set('sxn_member',mid);if(nextQueued(I,mid,'Đã thêm lịch tái khám '+fmtDate(ap.date)+'.'))return;S.imp=null;closeOv();location.hash='tai-kham';S.view='tai-kham';render();window.scrollTo(0,0);toast('Đã thêm lịch tái khám '+fmtDate(ap.date)+'.',5000);return;}
+    if(!rows.length&&!adv.length){S.member=mid;store.set('sxn_member',mid);if(nextQueued(I,mid,'Đã thêm lịch tái khám '+fmtDate(ap.date)+'.'))return;S.imp=null;closeOv();location.hash='tai-kham';S.view='tai-kham';render();window.scrollTo(0,0);toast('Đã thêm lịch tái khám '+fmtDate(ap.date)+'.',5000);return;}
     const results={},refs={},orig={};
     for(const r of rows){
       let tid=r.tid;
@@ -1365,7 +1373,8 @@ async function saveImport(){
     const merge=o=>Object.assign({},base?base[o]:{},o==='results'?results:refs);
     const doc={memberId:mid,date:I.date,place:I.place||(base&&base.place)||'',doctor:I.doctor||(base&&base.doctor)||'',note:[base&&base.note,I.note].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' '),results:merge('results'),refs:merge('refs'),files:base?[...(base.files||[]),...files.filter(f=>!(base.files||[]).some(b=>b.id===f.id))]:files,updated:Date.now()};
     doc.orig=Object.assign({},base&&base.orig||{},orig);
-    if(I.editId){doc.note=I.note;doc.results=results;doc.refs=refs;doc.files=files;const old=(S.visits.find(v=>v.id===I.editId)||{}).orig||{};doc.orig=Object.fromEntries(Object.entries(Object.assign({},old,orig)).filter(([k])=>k in results));}
+    doc.advice=[...((base&&base.advice)||[]),...adv].filter((x,i,a)=>a.indexOf(x)===i);
+    if(I.editId){doc.advice=adv;doc.note=I.note;doc.results=results;doc.refs=refs;doc.files=files;const old=(S.visits.find(v=>v.id===I.editId)||{}).orig||{};doc.orig=Object.fromEntries(Object.entries(Object.assign({},old,orig)).filter(([k])=>k in results));}
     await db.doc('visits/'+vid).set(doc);
     S.newKeys=new Set(Object.keys(results).map(k=>mid+':'+k));
     S.member=mid;store.set('sxn_member',mid);S.filter='all';
