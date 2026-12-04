@@ -5,7 +5,7 @@
 <meta name="google-site-verification" content="5-R6M1ox_lDemA37WahdBnqI5W_zpGNJ_5WVjQcLDRA" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sổ xét nghiệm</title>
-<meta name="description" content="Sổ theo dõi kết quả xét nghiệm định kỳ của gia đình: nạp phiếu, tự đọc chỉ số, vẽ biểu đồ qua các lần khám. Dữ liệu nằm trên máy của bạn.">
+<meta name="description" content="Sổ lưu và tra cứu nhanh kết quả xét nghiệm định kỳ của gia đình: nạp phiếu, tự đọc chỉ số, vẽ biểu đồ qua các lần khám. Dữ liệu nằm trên máy của bạn.">
 <meta name="theme-color" content="#0b5563">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -404,7 +404,7 @@ input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.2
 <body>
 <header>
   <div class="hrow">
-    <div class="brand">Sổ xét nghiệm <small>Theo dõi chỉ số qua các lần tái khám</small></div>
+    <div class="brand">Sổ xét nghiệm <small>Tra cứu nhanh kết quả xét nghiệm</small></div>
     <select class="who" id="who" aria-label="Người được theo dõi"></select>
   </div>
   <button class="cta own" id="cta" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Nạp phiếu kết quả mới</button>
@@ -466,7 +466,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.20 (03/12/2026)';
+const APP_VERSION='2.20.1 (04/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -537,7 +537,7 @@ function render(){
   if(!ready){el.innerHTML='<div class="spin" aria-label="Đang tải"></div>';return;}
   if(S.view==='cai-dat'){viewSettings(el);return;}
   if(!S.members.length){el.innerHTML=`<div class="card" style="max-width:640px;margin:10px auto"><h2>Sổ xét nghiệm gia đình</h2>
-    <p>Theo dõi sức khỏe định kỳ của từng người trong nhà: kết quả xét nghiệm (app tự đọc phiếu PDF hoặc ảnh chụp), toa thuốc, lịch tái khám, siêu âm, cân nặng và chiều cao. Mỗi chỉ số có biểu đồ qua các lần khám, và có trang tóm tắt để đưa bác sĩ.</p>
+    <p>Lưu và tra cứu nhanh kết quả khám của từng người trong nhà: kết quả xét nghiệm (app tự đọc phiếu PDF hoặc ảnh chụp), toa thuốc, lịch tái khám, siêu âm, cân nặng và chiều cao. Mỗi chỉ số có biểu đồ qua các lần khám, và có trang tóm tắt để đưa bác sĩ.</p>
     <div class="row" style="margin:12px 0"><button class="btn pri" data-act="import">Nạp phiếu đầu tiên</button><button class="btn" data-act="addperson">Tạo hồ sơ thủ công</button><button class="btn" data-act="restore">Khôi phục từ file sao lưu</button></div>
     <p class="sm muted">Mọi dữ liệu và việc đọc phiếu đều nằm ngay trên điện thoại này, không gửi lên máy chủ nào, không cần tài khoản. Nhớ thỉnh thoảng vào <a href="#cai-dat">Sao lưu</a> để cất một bản dự phòng. App chỉ giúp ghi chép, không thay cho đánh giá của bác sĩ.</p>
     ${isStandalone()?'':`<p class="sm"><a href="#cai-dat">Cài app lên màn hình chính</a> để mở nhanh và dùng khi không có mạng.</p>`}<p class="sm"><a href="gioi-thieu/">Xem giới thiệu app</a></p></div>`;return;}
@@ -1439,7 +1439,7 @@ document.addEventListener('click',async e=>{
     else if(a==='delperson'){const m=cur();if(!m)return;const vs=visitsOf(m.id);if(!await backupGate('hồ sơ '+m.name))return;if(!await ask(`Xóa hồ sơ ${m.name} cùng ${vs.length} lần khám, toa thuốc, lịch hẹn, kết quả siêu âm và ảnh đính kèm? Không khôi phục được.`,'Xóa hồ sơ',true))return;try{for(const [col,arr] of [['visits',vs],['rx',rxOf(m.id)],['appts',apOf(m.id)],['imaging',imgOf(m.id)]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}await db.doc('members/'+m.id).delete();S.member=null;S.view='ho-so';location.hash='ho-so';toast('Đã xóa hồ sơ.');}catch(err){toast('Chưa xóa xong, bạn thử lại.');}}
     return;}
 });
-function openPerson(){$('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet"><div class="shead"><h2>Thêm người theo dõi</h2><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>${profileForm(null)}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-act="savenewperson">Tạo hồ sơ</button></div></div></div>`;}
+function openPerson(){$('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet"><div class="shead"><h2>Thêm hồ sơ</h2><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>${profileForm(null)}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-act="savenewperson">Tạo hồ sơ</button></div></div></div>`;}
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='who'){if(t.value==='__add'){openPerson();render();return;}S.member=t.value;store.set('sxn_member',t.value);S.filter='all';render();return;}
@@ -1511,8 +1511,8 @@ function viewSettings(el){
     <label class="row sm" style="margin:6px 0"><input type="checkbox" id="bkfiles" style="width:22px;min-height:0" ${nF?'checked':''}> Kèm ảnh/PDF phiếu gốc (file sẽ lớn hơn)</label>
     <div class="row"><button class="btn pri" data-act="export">Tải file sao lưu</button><button class="btn" data-act="restore">Khôi phục từ file sao lưu</button></div>
     <p class="sm muted">Khôi phục sẽ gộp vào dữ liệu hiện có (lần khám trùng mã được thay bằng bản trong file). Dùng cách này để chuyển sang điện thoại mới hoặc cho người nhà cùng xem.</p></div>
-  <div class="card"><h3>Riêng tư và an toàn</h3><p class="sm">Không cần tài khoản. Phiếu được đọc ngay trên máy; hồ sơ, kết quả và ảnh phiếu không gửi lên máy chủ nào. App chỉ báo một lượt "đã mở app" (không kèm thông tin gì của bạn) để người làm app biết có bao nhiêu người dùng. ${persisted===true?'<span class="ok">Trình duyệt đã đồng ý giữ dữ liệu lâu dài.</span>':`<button class="btn" data-act="persist" style="min-height:34px">Xin giữ dữ liệu lâu dài</button>`}</p>
-    <p class="sm muted">App chỉ giúp ghi chép và theo dõi; đánh giá kết quả là việc của bác sĩ. Khoảng tham chiếu lấy theo phiếu khi có; phiếu thường ghi khoảng của người lớn.</p></div>
+  <div class="card"><h3>Riêng tư và an toàn</h3><p class="sm">Không cần tài khoản, không thu thập thông tin. Phiếu được đọc ngay trên máy; hồ sơ, kết quả và ảnh phiếu chỉ lưu trong điện thoại này, không gửi lên máy chủ nào. App không có quảng cáo, không bộ đếm, không công cụ theo dấu. File sao lưu chỉ ra khỏi máy khi chính bạn gửi đi; nên tải file sao lưu định kỳ vì dữ liệu chỉ có trên máy này. ${persisted===true?'<span class="ok">Trình duyệt đã đồng ý giữ dữ liệu lâu dài.</span>':`<button class="btn" data-act="persist" style="min-height:34px">Xin giữ dữ liệu lâu dài</button>`}</p>
+    <p class="sm muted">App chỉ giúp ghi chép và tra cứu; đánh giá kết quả là việc của bác sĩ. Khoảng tham chiếu lấy theo phiếu khi có; phiếu thường ghi khoảng của người lớn.</p></div>
   <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, toa thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
     <p class="sm muted" style="margin-top:10px">Muốn xóa hẳn hồ sơ này: vào tab Hồ sơ, bấm Sửa, kéo xuống bấm Xóa hồ sơ này.</p>`:'<p class="sm muted">Chưa có hồ sơ nào.</p>'}
     ${S.members.length>1?`<details class="wipeall"><summary>Xóa dữ liệu của tất cả ${S.members.length} người</summary><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, toa thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></details>`:''}</div>
@@ -1587,8 +1587,6 @@ async function takeShared(){
     // app mở lại từ nền (iPhone không tải lại trang): kiểm bản mới
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
   }).catch(()=>{});
-  // đếm lượt mở app (GoatCounter: không cookie, không dữ liệu cá nhân; chỉ đường dẫn /app)
-  try{if(location.hostname.endsWith('github.io')&&navigator.onLine){const im=new Image();im.src='https://triks168.goatcounter.com/count?p=%2Fapp&t=M%E1%BB%9F%20app&rnd='+Math.random().toString(36).slice(2);}}catch(e){}
   if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;
     // bản mới đã cài xong: tải lại ngay nếu không đang nhập dở
     if(!S.imp&&!(document.getElementById('ov')||{}).innerHTML)location.reload();else toast('Đã có bản cập nhật. Đóng và mở lại app để dùng bản mới.',8000);});}

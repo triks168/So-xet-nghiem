@@ -1,7 +1,7 @@
 {
   "name": "Sổ xét nghiệm gia đình",
   "short_name": "Sổ xét nghiệm",
-  "description": "Theo dõi kết quả xét nghiệm định kỳ của gia đình: nạp phiếu, tự đọc chỉ số, vẽ biểu đồ. Dữ liệu nằm trên máy của bạn.",
+  "description": "Lưu và tra cứu nhanh kết quả xét nghiệm của gia đình: nạp phiếu, tự đọc chỉ số, vẽ biểu đồ. Không thu thập thông tin, dữ liệu chỉ nằm trên máy của bạn.",
   "lang": "vi",
   "id": "./",
   "start_url": "./",

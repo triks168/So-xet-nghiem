@@ -1,6 +1,6 @@
 # Sổ xét nghiệm gia đình — bản cài điện thoại, miễn phí
 
-App theo dõi sức khỏe định kỳ của gia đình: nạp phiếu xét nghiệm (file PDF của bệnh viện hoặc ảnh chụp), app tự đọc chỉ số, lưu lại và vẽ biểu đồ qua từng lần khám. Kèm toa thuốc, lịch tái khám, siêu âm/X-quang, cân nặng · chiều cao và trang tóm tắt cho bác sĩ.
+App lưu và tra cứu nhanh kết quả khám định kỳ của gia đình: nạp phiếu xét nghiệm (file PDF của bệnh viện hoặc ảnh chụp), app tự đọc chỉ số, lưu lại và vẽ biểu đồ qua từng lần khám. Kèm toa thuốc, lịch tái khám, siêu âm/X-quang, cân nặng · chiều cao và trang tóm tắt cho bác sĩ.
 
 Phiên bản 2.7 (01/12/2026). Cập nhật từ bản cũ: upload đè toàn bộ file, dữ liệu cũ trên điện thoại người dùng được giữ nguyên.
 
