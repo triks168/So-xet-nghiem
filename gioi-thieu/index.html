@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sổ xét nghiệm gia đình — tra cứu nhanh kết quả xét nghiệm của cả nhà</title>
 <meta name="description" content="App miễn phí lưu và tra cứu nhanh kết quả xét nghiệm của cả nhà: ông bà, bố mẹ, bà bầu, em bé. Tự đọc phiếu, vẽ biểu đồ từng chỉ số, giải thích ngắn từng chỉ số, cảnh báo khi chạm mức nguy hiểm, lưu toa thuốc, lịch tái khám. Đặc biệt hữu ích cho người điều trị lâu dài.">
-<meta name="theme-color" content="#0b5563">
+<meta name="theme-color" content="#62A9D3">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Sổ xét nghiệm gia đình — miễn phí">
 <meta property="og:description" content="Từ em bé đến ông bà: tra cứu nhanh từng chỉ số xét nghiệm qua các lần khám, toa thuốc, lịch hẹn. Không cần tài khoản, không thu thập thông tin cá nhân; dữ liệu chỉ nằm trên điện thoại của bạn.">
 <meta property="og:url" content="https://triks168.github.io/So-xet-nghiem/gioi-thieu/">
-<meta property="og:image" content="https://triks168.github.io/So-xet-nghiem/gioi-thieu/og-3.jpg">
+<meta property="og:image" content="https://triks168.github.io/So-xet-nghiem/gioi-thieu/og-4.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -136,6 +136,17 @@ a:focus-visible,summary:focus-visible{outline:3px solid #1d5fd1;outline-offset:2
 @media(max-width:600px){.phones .ph:nth-child(3){display:none}.phones .ph:nth-child(1){width:42vw;margin-top:40px}.phones .ph:nth-child(2){width:48vw;margin:0 0 0 -30px}}
 @media(max-width:420px){.card h3{font-size:19px}.card p{font-size:15px}.card ul{font-size:14.5px;padding-left:18px}}
 .pnote{color:var(--mute);font-size:14.5px;margin:14px 2px 0;max-width:820px}.why span a{color:var(--brand)}
+/* Bảng màu mới (08/12): nền kem, đầu trang xanh trời như app */
+:root{--ink:#2B2219;--mute:#6E6354;--brand:#22679A;--line:#E8DCC6;--bg:#F7EFE1;--navy:#0E2F44;--paper:#FFFCF5}
+header{background:linear-gradient(180deg,#62A9D3 0%,#8EBEDA 62%,#B3D2E4 100%);color:var(--navy)}
+header .btn.o{color:var(--navy);border-color:rgba(14,47,68,.4)}
+.pill{background:rgba(255,255,255,.5);border-color:rgba(14,47,68,.2)}
+.hero p.sub,.ticks{color:#1B3E53}.ticks li::before{color:#1F6E4A}
+.card,.why div,.box,details.more,.faq details{background:var(--paper)}
+.card.big{background:linear-gradient(135deg,#1F5F8E,#2F79AE)}.card.big p,.card.big ul{color:#EAF3FA}
+.why i{background:#E3EEF6}
+.ph{box-shadow:0 18px 40px rgba(14,47,68,.22)}
+footer{background:#14293A;color:#C3D3DE}
 </style>
 </head>
 <body>
@@ -143,7 +154,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #1d5fd1;outline-offset:2
 <header>
 <div class="wrap">
 <div class="top">
-<div class="logo"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M11 27 L17 20 L22 24 L29 14" fill="none" stroke="#0b5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="14" r="3" fill="#c2410c"/></svg>Sổ xét nghiệm gia đình</div>
+<div class="logo"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M11 27 L17 20 L22 24 L29 14" fill="none" stroke="#22679A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="14" r="3" fill="#c2410c"/></svg>Sổ xét nghiệm gia đình</div>
 <a class="btn w" href="../">Mở app</a>
 </div>
 <div class="hero">
@@ -232,12 +243,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #1d5fd1;outline-offset:2
 <p class="eyebrow">Vì sao nên dùng</p>
 <h2>Không còn lục tìm phiếu cũ trước mỗi lần đi khám</h2>
 <div class="why">
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Không nhập tay từng số</b><span>PDF, ảnh chụp phiếu hay ảnh chụp màn hình app bệnh viện đều đọc được. Chọn nhiều phiếu một lần, app tự tách theo ngày.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg></i><b>Thấy xu hướng</b><span>Không chỉ một con số, mà nó đang tăng hay giảm qua nhiều lần khám.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></i><b>Gọn cho bác sĩ</b><span>Một màn hình tóm lược: chẩn đoán, thuốc, xét nghiệm, hẹn khám. In được.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><b>Riêng tư, miễn phí</b><span>Không đăng ký, không quảng cáo, không thu thập thông tin cá nhân. Hồ sơ, kết quả, ảnh phiếu ở lại trên điện thoại của bạn.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/></svg></i><b>Cảnh báo sớm</b><span>Chỉ số chạm mức nguy hiểm hiện khung đỏ nhắc báo bác sĩ. Phiếu khác tên hồ sơ thì app hỏi lại trước khi lưu.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i><b>Tra cứu nhanh</b><span>Bấm vào chỉ số để biết nó đo gì, cao hay thấp thường do đâu. Có sẵn cho hơn 100 chỉ số.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Không nhập tay từng số</b><span>PDF, ảnh chụp phiếu hay ảnh chụp màn hình app bệnh viện đều đọc được. Chọn nhiều phiếu một lần, app tự tách theo ngày.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg></i><b>Thấy xu hướng</b><span>Không chỉ một con số, mà nó đang tăng hay giảm qua nhiều lần khám.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></i><b>Gọn cho bác sĩ</b><span>Một màn hình tóm lược: chẩn đoán, thuốc, xét nghiệm, hẹn khám. In được.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><b>Riêng tư, miễn phí</b><span>Không đăng ký, không quảng cáo, không thu thập thông tin cá nhân. Hồ sơ, kết quả, ảnh phiếu ở lại trên điện thoại của bạn.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/></svg></i><b>Cảnh báo sớm</b><span>Chỉ số chạm mức nguy hiểm hiện khung đỏ nhắc báo bác sĩ. Phiếu khác tên hồ sơ thì app hỏi lại trước khi lưu.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i><b>Tra cứu nhanh</b><span>Bấm vào chỉ số để biết nó đo gì, cao hay thấp thường do đâu. Có sẵn cho hơn 100 chỉ số.</span></div>
 </div>
 </section>
 
@@ -245,12 +256,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #1d5fd1;outline-offset:2
 <p class="eyebrow">Riêng tư và an toàn</p>
 <h2>Thông tin sức khỏe của bạn chỉ nằm trên điện thoại của bạn</h2>
 <div class="why">
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 3l18 18"/></svg></i><b>Không cần tài khoản</b><span>Không đăng ký, không hỏi số điện thoại, email hay số căn cước.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M10 18h4"/></svg></i><b>Dữ liệu chỉ nằm trên máy bạn</b><span>App không có máy chủ nào nhận hồ sơ, kết quả hay ảnh phiếu của bạn. Tất cả lưu ngay trong điện thoại.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Đọc phiếu ngay trên máy</b><span>Ảnh và PDF phiếu được đọc trên điện thoại, không gửi đi đâu. Sau khi cài, dùng được không cần kết nối internet.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></i><b>Không quảng cáo</b><span>Không dùng Google Analytics hay Facebook để theo dõi người dùng. Không bán, không chia sẻ dữ liệu của bạn.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></i><b>Bạn toàn quyền</b><span>Xóa dữ liệu của từng người bất cứ lúc nào. Nên tải file sao lưu định kỳ, vì dữ liệu chỉ có trên máy này.</span></div>
-<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg></i><b>Mã nguồn công khai</b><span>Ai cũng xem được app làm gì, tại kho <a href="https://github.com/triks168/So-xet-nghiem">GitHub của dự án</a>.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 3l18 18"/></svg></i><b>Không cần tài khoản</b><span>Không đăng ký, không hỏi số điện thoại, email hay số căn cước.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M10 18h4"/></svg></i><b>Dữ liệu chỉ nằm trên máy bạn</b><span>App không có máy chủ nào nhận hồ sơ, kết quả hay ảnh phiếu của bạn. Tất cả lưu ngay trong điện thoại.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Đọc phiếu ngay trên máy</b><span>Ảnh và PDF phiếu được đọc trên điện thoại, không gửi đi đâu. Sau khi cài, dùng được không cần kết nối internet.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></i><b>Không quảng cáo</b><span>Không dùng Google Analytics hay Facebook để theo dõi người dùng. Không bán, không chia sẻ dữ liệu của bạn.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></i><b>Bạn toàn quyền</b><span>Xóa dữ liệu của từng người bất cứ lúc nào. Nên tải file sao lưu định kỳ, vì dữ liệu chỉ có trên máy này.</span></div>
+<div><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22679A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg></i><b>Mã nguồn công khai</b><span>Ai cũng xem được app làm gì, tại kho <a href="https://github.com/triks168/So-xet-nghiem">GitHub của dự án</a>.</span></div>
 </div>
 <p class="pnote">Trang và app được đặt miễn phí trên GitHub Pages. Như mọi trang web, khi trang được tải thì máy chủ có thể ghi nhận thông tin kỹ thuật (ví dụ địa chỉ mạng, loại máy); trong đó không có hồ sơ hay kết quả xét nghiệm của bạn.</p>
 </section>
@@ -262,6 +273,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #1d5fd1;outline-offset:2
 <div class="gal">
 <figure><div class="ph"><img src="ho-so.jpg" alt="Màn hình Hồ sơ" loading="lazy"></div><figcaption><b>Hồ sơ</b>Hẹn khám, thuốc, xét nghiệm trên một màn hình</figcaption></figure>
 <figure><div class="ph"><img src="canh-bao.jpg" alt="Khung đỏ cảnh báo Kali và tiểu cầu ở mức nguy hiểm" loading="lazy"></div><figcaption><b>Cảnh báo sớm</b>Khung đỏ khi chỉ số chạm mức nguy hiểm</figcaption></figure>
+<figure><div class="ph"><img src="tom-tat.jpg" alt="Tóm tắt lần khám: chỉ số lệch, so với lần trước, lời dặn, lịch hẹn" loading="lazy"></div><figcaption><b>Tóm tắt lần khám</b>So với lần trước, lời dặn, lịch hẹn</figcaption></figure>
 <figure><div class="ph"><img src="la-gi.jpg" alt="Khung Chỉ số này là gì của HbA1c" loading="lazy"></div><figcaption><b>Chỉ số này là gì?</b>Giải thích ngắn ngay trên biểu đồ</figcaption></figure>
 <figure><div class="ph"><img src="tra-cuu.jpg" alt="Tra cứu chỉ số với từ khóa thận" loading="lazy"></div><figcaption><b>Tra cứu chỉ số</b>Gõ "thận", "sắt", "giáp"…</figcaption></figure>
 <figure><div class="ph"><img src="tom-luoc.jpg" alt="Tóm lược cho bác sĩ" loading="lazy"></div><figcaption><b>Tóm lược cho bác sĩ</b>Bấm mở, in hoặc lưu PDF</figcaption></figure>
