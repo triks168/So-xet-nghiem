@@ -162,7 +162,7 @@ table.dt tr.evr td{background:var(--abnb);font-size:12.5px;color:var(--ink)}
  table.tl th,table.tl td{position:static!important;padding:2px 4px}table.tl td.H,table.tl td.L,table.tl td.A{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .printhead{display:block!important;margin-bottom:6px}}
 .printhead{display:none}
-/* ---- giao diện 2.0: hồ sơ, toa thuốc, tái khám, siêu âm, cân đo ---- */
+/* ---- giao diện 2.0: hồ sơ, đơn thuốc, tái khám, siêu âm, cân đo ---- */
 .common{font-size:13.5px;color:var(--muted);margin:-4px 2px 10px;line-height:1.45}
 .common b{color:var(--ink);font-weight:600}
 .mx{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -502,7 +502,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.22 (08/12/2026)';
+const APP_VERSION='2.23 (08/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -562,7 +562,7 @@ function persistentFlags(m){const vs=visitsOf(m.id),cnt={},tot={};
 const drName=d=>{d=String(d||'').trim();return !d||/(^|\s)(bs|ths|ts|pgs|gs|bác sĩ)\b/i.test(d)?d:'BS '+d;};
 
 /* ---------- khung ---------- */
-const TABS=[['ho-so','Hồ sơ'],['chi-so','Chỉ số'],['bang','Bảng'],['lan-kham','Lần khám'],['hinh-anh','Siêu âm, X-quang'],['toa-thuoc','Toa thuốc'],['tai-kham','Tái khám'],['cai-dat','Sao lưu & cài đặt']];
+const TABS=[['ho-so','Hồ sơ'],['chi-so','Chỉ số'],['bang','Bảng'],['lan-kham','Lần khám'],['hinh-anh','Siêu âm, X-quang'],['toa-thuoc','Đơn thuốc'],['tai-kham','Tái khám'],['cai-dat','Sao lưu & cài đặt']];
 function render(){
   if(S.member&&!cur())S.member=null;
   if(!S.member&&S.members.length)S.member=S.members[0].id;
@@ -573,7 +573,7 @@ function render(){
   if(!ready){el.innerHTML='<div class="spin" aria-label="Đang tải"></div>';return;}
   if(S.view==='cai-dat'){viewSettings(el);return;}
   if(!S.members.length){el.innerHTML=`<div class="card" style="max-width:640px;margin:10px auto"><h2>Sổ xét nghiệm gia đình</h2>
-    <p>Lưu và tra cứu nhanh kết quả khám của từng người trong nhà: kết quả xét nghiệm (app tự đọc phiếu PDF hoặc ảnh chụp), toa thuốc, lịch tái khám, siêu âm, cân nặng và chiều cao. Mỗi chỉ số có biểu đồ qua các lần khám, và có trang tóm tắt để đưa bác sĩ.</p>
+    <p>Lưu và tra cứu nhanh kết quả khám của từng người trong nhà: kết quả xét nghiệm (app tự đọc phiếu PDF hoặc ảnh chụp), đơn thuốc, lịch tái khám, siêu âm, cân nặng và chiều cao. Mỗi chỉ số có biểu đồ qua các lần khám, và có trang tóm tắt để đưa bác sĩ.</p>
     <div class="row" style="margin:12px 0"><button class="btn pri" data-act="import">Nạp phiếu đầu tiên</button><button class="btn" data-act="addperson">Tạo hồ sơ thủ công</button><button class="btn" data-act="restore">Khôi phục từ file sao lưu</button></div>
     <p class="sm muted">Mọi dữ liệu và việc đọc phiếu đều nằm ngay trên điện thoại này, không gửi lên máy chủ nào, không cần tài khoản. Nhớ thỉnh thoảng vào <a href="#cai-dat">Sao lưu</a> để cất một bản dự phòng. App chỉ giúp ghi chép, không thay cho đánh giá của bác sĩ.</p>
     ${isStandalone()?'':`<p class="sm"><a href="#cai-dat">Cài app lên màn hình chính</a> để mở nhanh và dùng không cần kết nối internet.</p>`}<p class="sm"><a href="gioi-thieu/">Xem giới thiệu app</a></p></div>`;return;}
@@ -672,14 +672,14 @@ function docSummary(m){
   const sec=(t,b)=>`<div class="dsec"><h3>${t}</h3>${b}</div>`;
   let h=`<div class="card" id="dsum"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Tóm tắt cho bác sĩ</h2><button type="button" class="btn" data-dprint="1">In / lưu PDF</button></div>
   <div class="dhead"><b>${esc(m.name)}</b> · ${m.sex==='F'?'Nữ':'Nam'}${m.dob?' · sinh '+esc(fmtDate(m.dob)):''}${ageText(m)?' ('+esc(ageText(m))+')':''}${m.mrn?'<br>Mã hồ sơ BV: '+esc(m.mrn):''}${m.history?'<br>Chẩn đoán: <b>'+esc(m.history)+'</b>':''}${m.allergy?'<br>Dị ứng: <b>'+esc(m.allergy)+'</b>':''}${g?`<br>Cân nặng ${g.wt?esc(g.wt)+' kg':'—'} · chiều cao ${g.ht?esc(g.ht)+' cm':'—'}${bmiOf(g)?' · BMI '+esc(bmiOf(g)):''} (đo ${esc(fmtDate(g.date))})`:''}</div>`;
-  h+=sec('Thuốc đang dùng',r?(r.items||[]).filter(i=>i.name).map(i=>`<div>${esc(i.name)}${i.str?' '+esc(i.str):''}${doseLine(i)?' — '+esc(doseLine(i)):''}</div>`).join('')+`<div class="muted">Theo toa ${esc(fmtDate(r.date))}${r.doctor?' · '+esc(drName(r.doctor)):''}</div>`:(m.meds?`<div>${esc(m.meds)}</div>`:'<div class="muted">Chưa có toa</div>'));
+  h+=sec('Thuốc đang dùng',r?(r.items||[]).filter(i=>i.name).map(i=>`<div>${esc(i.name)}${i.str?' '+esc(i.str):''}${doseLine(i)?' — '+esc(doseLine(i)):''}</div>`).join('')+`<div class="muted">Theo đơn ${esc(fmtDate(r.date))}${r.doctor?' · '+esc(drName(r.doctor)):''}</div>`:(m.meds?`<div>${esc(m.meds)}</div>`:'<div class="muted">Chưa có đơn thuốc</div>'));
   if(evs.length)h+=sec('Mốc điều trị',evs.map(e=>`<div><span class="muted">${esc(fmtDate(e.date))}</span> ${esc(evLabel(e))}</div>`).join(''));
   if(l3.length&&ids.length){let g0=null;h+=sec(`Xét nghiệm ${l3.length} lần gần nhất`,`<table class="dt"><thead><tr><th>Chỉ số</th>${l3.map(v=>`<th>${esc(fmtD2(v.date))}</th>`).join('')}<th>Tham chiếu</th></tr></thead><tbody>${ids.map(id=>{const t=testById(id);let row='';if(t.group!==g0){g0=t.group;row+=`<tr class="g"><td colspan="${l3.length+2}">${esc(g0)}</td></tr>`;}
     return row+`<tr><td>${esc(shortName(t))}${t.unit?` <span class="muted">${esc(t.unit)}</span>`:''}</td>${l3.map(v=>{const c=v.results&&v.results[id];const f=flagOf(t,c,m.sex,refOf(v,id));return `<td class="${f}">${c==null||c===''?'':esc(c)+ARROW[f]}</td>`;}).join('')}<td class="muted">${esc(rangeText(t,m.sex,latestRef(l3,id)))}</td></tr>`;}).join('')}</tbody></table><div class="muted sm">Gồm các chỉ số chính và mọi chỉ số ngoài tham chiếu trong ${l3.length} lần này.</div>`);}
   if(x){const ls=String(x.conclusion||'').split('\n').map(l=>l.replace(/^[\s\-–•]+/,'').trim()).filter(Boolean);
     const ms=sortedTests().filter(t=>x.results&&x.results[t.id]!=null&&x.results[t.id]!=='').map(t=>`${esc(t.name)} ${esc(x.results[t.id])}${t.unit?' '+esc(t.unit):''}`);
     h+=sec(`${esc(x.modality||'Siêu âm, X-quang')} gần nhất · ${esc(fmtDate(x.date))}`,ls.map(l=>`<div>${esc(l)}</div>`).join('')+(ms.length?`<div class="muted sm" style="margin-top:4px">${ms.join(' · ')}</div>`:''));}
-  {const va=vs.filter(v=>(v.advice||[]).length).slice(-1)[0];if(va)h+=sec(`Bác sĩ dặn · ${esc(fmtDate(va.date))}`,`<ul style="margin:0;padding-left:20px">${va.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`);}
+  {const va=vs.filter(v=>(v.advice||[]).length).slice(-1)[0];if(va)h+=sec(`Lời dặn của bác sĩ · ${esc(fmtDate(va.date))}`,`<ul style="margin:0;padding-left:20px">${va.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`);}
   if(na)h+=sec('Hẹn tái khám',`<div>${esc(fmtDate(na.date))}${na.time?' lúc '+esc(na.time):''}${na.purpose?' · '+esc(na.purpose):''}</div>`);
   return h+`<p class="muted sm" style="margin:10px 0 0">Lập từ Sổ xét nghiệm ngày ${esc(fmtDate(todayISO()))}. Khoảng tham chiếu theo phiếu của phòng xét nghiệm (thường là khoảng người lớn).</p></div>`;
 }
@@ -693,7 +693,7 @@ function openGrowth(id){
     <label class="f">Ngày đo<input name="date" type="date" value="${esc(e.date||'')}"></label>
     <label class="f">Cân nặng (kg)<input name="wt" inputmode="decimal" value="${esc(e.wt||'')}" placeholder="kg"></label>
     <label class="f">Chiều cao (cm)<input name="ht" inputmode="decimal" value="${esc(e.ht||'')}" placeholder="cm"></label>
-    <label class="f">Ghi chú / nguồn<input name="src" value="${esc(e.src||'')}" placeholder="Cân ở nhà, toa ngày…"></label></div>
+    <label class="f">Ghi chú / nguồn<input name="src" value="${esc(e.src||'')}" placeholder="Cân ở nhà, đơn thuốc ngày…"></label></div>
     <p class="muted sm" style="margin:6px 0 0">BMI tự tính khi có đủ cân nặng và chiều cao.</p>
     <div class="row" style="justify-content:space-between;margin-top:12px">${id?'<button class="btn danger" data-gr="del">Xóa số đo</button>':'<span></span>'}<button class="btn pri" data-gr="save">Lưu số đo</button></div></div></div>`;
 }
@@ -719,7 +719,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 function openEvAll(){const m=cur();if(!m)return;const evs=evsOf(m);
   $('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet" role="dialog" aria-label="Mốc điều trị"><div class="shead"><div><div class="muted sm">${esc(m.name)}</div><h2>Mốc điều trị</h2></div><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>
   ${owner?'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="evadd">+ Thêm mốc</button></div>':''}${evListHTML(m,evs,true)}
-  <p class="sm muted">Mốc ghi "từ toa" do app tự tạo khi toa thuốc chống thải ghép bắt đầu, đổi liều hoặc ngưng. Mốc hiện thành vạch có số trên mọi biểu đồ.</p></div></div>`;}
+  <p class="sm muted">Mốc ghi "từ đơn thuốc" do app tự tạo khi đơn thuốc chống thải ghép bắt đầu, đổi liều hoặc ngưng. Mốc hiện thành vạch có số trên mọi biểu đồ.</p></div></div>`;}
 function viewProfile(el,m){
   fitHdr();
   const vs=visitsOf(m.id),last=vs[vs.length-1],r=rxOf(m.id).filter(x=>(x.items||[]).some(i=>i.name)).slice(-1)[0],na=nextAp(m.id),ims=imgOf(m.id),x=ims[ims.length-1];
@@ -731,7 +731,7 @@ function viewProfile(el,m){
   const cl=x?String(x.conclusion||'').split('\n').map(l=>l.replace(/^[\s\-–•]+/,'').trim()).filter(Boolean):[];
   const T=[
     `<a class="tile tn-teal" href="#tai-kham">${lab('tai-kham','Hẹn tái khám')}<b>${na?esc(fmtDate(na.date)):'Chưa có'}</b><span class="t2">${na?esc(dueText(na.date))+(na.time?' · '+esc(na.time):''):''}</span></a>`,
-    `<a class="tile tn-rose" href="#toa-thuoc">${lab('toa-thuoc','Thuốc đang dùng')}<b>${md?esc(String(md.name).split('(')[0].trim()+(md.str?' '+md.str:'')):(m.meds?esc(m.meds):'Chưa có toa')}</b><span class="t2">${md?esc(doseLine(md))+(meds.length>1?` · +${meds.length-1} thuốc`:''):''}</span></a>`,
+    `<a class="tile tn-rose" href="#toa-thuoc">${lab('toa-thuoc','Thuốc đang dùng')}<b>${md?esc(String(md.name).split('(')[0].trim()+(md.str?' '+md.str:'')):(m.meds?esc(m.meds):'Chưa có đơn thuốc')}</b><span class="t2">${md?esc(doseLine(md))+(meds.length>1?` · +${meds.length-1} thuốc`:''):''}</span></a>`,
     `<a class="tile tn-sage" href="#lan-kham">${lab('lan-kham','Xét nghiệm')}<b>${last?esc(fmtDate(last.date)):'Chưa có'}</b><span class="t2">${last?(ab.length?ab.slice(0,3).map(a=>`<span class="${a.f}">${esc(shortName(a.t))} ${esc(a.val)}${ARROW[a.f]}</span>`).join(', ')+(ab.length>3?` · +${ab.length-3}`:''):(Object.keys(pf).length?'Không khác các lần trước':'Trong tham chiếu')):''}</span></a>`,
     `<button type="button" class="tile tn-sand" data-grow="1">${lab('grow','Cân đo')}<b>${g?[g.wt?esc(g.wt)+' kg':'',g.ht?esc(g.ht)+' cm':''].filter(Boolean).join(' · '):'Chưa có'}</b><span class="t2">${g?(bmiOf(g)?'BMI '+esc(bmiOf(g))+' · ':'')+'đo '+esc(fmtD2(g.date)):(owner?'Bấm để thêm số đo':'')}</span></button>`,
     `<a class="tile tn-vio full" href="#hinh-anh">${lab('hinh-anh',esc(x&&x.modality||'Siêu âm')+' gần nhất',x?esc(fmtDate(x.date)):'')}<span class="t3l">${cl.length?cl.map(l=>`<span>${esc(l)}</span>`).join(''):(x?'Chưa ghi kết luận':'Chưa có')}</span></a>`,
@@ -750,13 +750,13 @@ function viewProfileV1(el,m){
   const md=meds[0];
   const tiles=[
     tile('tai-kham','Hẹn tái khám',na?esc(fmtDate(na.date)):'Chưa có',na?esc(dueText(na.date))+(na.time?' · '+esc(na.time):''):'Bấm để thêm lịch hẹn'),
-    tile('toa-thuoc','Thuốc đang dùng',md?esc(String(md.name).split('(')[0].trim()+(md.str?' '+md.str:'')):(m.meds?esc(m.meds):'Chưa có toa'),md?esc(doseLine(md))+(meds.length>1?` · thêm ${meds.length-1} thuốc`:''):''),
+    tile('toa-thuoc','Thuốc đang dùng',md?esc(String(md.name).split('(')[0].trim()+(md.str?' '+md.str:'')):(m.meds?esc(m.meds):'Chưa có đơn thuốc'),md?esc(doseLine(md))+(meds.length>1?` · thêm ${meds.length-1} thuốc`:''):''),
     tile('lan-kham','Xét nghiệm gần nhất',last?esc(fmtDate(last.date)):'Chưa có',last?(ab.length?'Chú ý: '+ab.slice(0,2).map(a=>`<span class="${a.f}">${esc(shortName(a.t))} ${ARROW[a.f]}</span>`).join(', ')+(ab.length>2?` và ${ab.length-2} chỉ số khác`:''):(Object.keys(pf).length?'Không có gì khác các lần trước':'Trong khoảng tham chiếu')):''),
     (()=>{const gs=growthOf(m),g=gs[gs.length-1];const main=g?[g.wt?esc(g.wt)+' kg':'',g.ht?esc(g.ht)+' cm':''].filter(Boolean).join(' · '):'Chưa có';const b=g?bmiOf(g):'';
       return `<button type="button" class="tile tn-sand full" data-grow="1"><span class="t1"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 9a6 6 0 0 1 8 0l-2.5 3h-3z"/></svg></span>Cân nặng · chiều cao</span><b>${main}</b><span class="t2">${g?`${b?'BMI '+esc(b)+' · ':''}đo ${esc(fmtDate(g.date))}${gs.length>1?` · ${gs.length} lần`:''}`:'Bấm để thêm số đo'}</span></button>`;})(),
     tile('hinh-anh','Siêu âm gần nhất',x?esc(fmtDate(x.date)):'Chưa có',esc(imSub).replace(/\n/g,'<br>'))];
   const evs=evsOf(m).slice().reverse();
-  const li=e=>`<li><span class="evd">${esc(fmtD2(e.date))}</span><span>${esc(evLabel(e))}</span>${!e.auto?`<button class="lnk" data-evedit="${esc(e.id)}">Sửa</button>`:'<span class="sm muted">từ toa</span>'}</li>`;
+  const li=e=>`<li><span class="evd">${esc(fmtD2(e.date))}</span><span>${esc(evLabel(e))}</span>${!e.auto?`<button class="lnk" data-evedit="${esc(e.id)}">Sửa</button>`:'<span class="sm muted">từ đơn thuốc</span>'}</li>`;
   el.innerHTML=`<div class="card pcard"><div class="phead"><div class="av" aria-hidden="true">${esc(ini)}</div><div><h2>${esc(m.name)}</h2><div class="muted">${m.sex==='F'?'Nữ':'Nam'}${ageText(m)?' · '+esc(ageText(m)):''}</div></div><button class="btn" data-act="editperson">Sửa</button></div>
     ${m.history?`<p class="phist">${esc(m.history)}</p>`:''}${m.note?`<p class="muted" style="margin:6px 0 0">${esc(m.note)}</p>`:''}</div>
   <div class="tiles">${tiles.join('')}</div>
@@ -784,16 +784,16 @@ function readProfile(){const o={};document.querySelectorAll('#pf [name]').forEac
 /* ---------- mốc điều trị ---------- */
 const EV_TYPES=['Thuốc mới','Đổi liều','Ngưng thuốc','Phẫu thuật / thủ thuật','Chẩn đoán','Nhập viện','Khác'];
 const IMMUNO=/tacrolimus|prograf|advagraf|envarsus|cyclosporin|ciclosporin|neoral|sandimmun|mycophenol|cellcept|myfortic|everolimus|certican|sirolimus|rapamune/i;
-/* mốc tự động từ toa thuốc: thuốc chống thải ghép bắt đầu / đổi liều / ngưng */
+/* mốc tự động từ đơn thuốc: thuốc chống thải ghép bắt đầu / đổi liều / ngưng */
 function rxEvents(m){
   if(!m||!S.rx)return[];const out=[],last={};
   for(const r of S.rx.filter(x=>x.memberId===m.id&&x.date).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)){
     const seen=new Set();
     for(const it of r.items||[]){if(!IMMUNO.test(it.name||''))continue;const key=norm(String(it.name).split('(')[0]);seen.add(key);
       const sig=(it.str||'')+'|'+DOSE.map(([k])=>hasDose(it[k])?String(it[k]).trim():'0').join('-');
-      if(last[key]!==sig)out.push({id:'rxe_'+r.id+'_'+key,date:r.date,type:last[key]==null?'Theo toa':'Đổi liều',text:`${String(it.name).split('(')[0].trim()}${it.str?' '+it.str:''}: ${DOSE.filter(([k])=>hasDose(it[k])).map(([k,l])=>l.toLowerCase()+' '+String(it[k]).trim()).join(', ')||'xem toa'}`,auto:true});
+      if(last[key]!==sig)out.push({id:'rxe_'+r.id+'_'+key,date:r.date,type:last[key]==null?'Theo đơn':'Đổi liều',text:`${String(it.name).split('(')[0].trim()}${it.str?' '+it.str:''}: ${DOSE.filter(([k])=>hasDose(it[k])).map(([k,l])=>l.toLowerCase()+' '+String(it[k]).trim()).join(', ')||'xem đơn'}`,auto:true});
       last[key]=sig;}
-    for(const k of Object.keys(last))if(!seen.has(k)&&last[k]!=null&&(r.items||[]).length){out.push({id:'rxe_'+r.id+'_'+k+'_stop',date:r.date,type:'Ngưng thuốc',text:'Toa ngày '+fmtDate(r.date)+' không còn '+k,auto:true});last[k]=null;}
+    for(const k of Object.keys(last))if(!seen.has(k)&&last[k]!=null&&(r.items||[]).length){out.push({id:'rxe_'+r.id+'_'+k+'_stop',date:r.date,type:'Ngưng thuốc',text:'Đơn ngày '+fmtDate(r.date)+' không còn '+k,auto:true});last[k]=null;}
   }
   return out;
 }
@@ -811,7 +811,7 @@ function chartRange(pts,evs){
 }
 function evListHTML(m,evs,withBtns){
   if(!evs.length)return '<p class="sm muted" style="margin:6px 0 0">Chưa có mốc nào.</p>';
-  return `<ul class="evl">${evs.map((e,i)=>`<li><span class="evn">${i+1}</span><div class="evt">${esc(evLabel(e))}<small>${esc(evWhen(e))}</small></div>${withBtns&&!e.auto?`<div class="row" style="flex-wrap:nowrap"><button class="btn" data-evedit="${esc(e.id)}" style="min-height:34px">Sửa</button></div>`:e.auto&&withBtns?'<span class="sm muted">từ toa</span>':''}</li>`).join('')}</ul>`;
+  return `<ul class="evl">${evs.map((e,i)=>`<li><span class="evn">${i+1}</span><div class="evt">${esc(evLabel(e))}<small>${esc(evWhen(e))}</small></div>${withBtns&&!e.auto?`<div class="row" style="flex-wrap:nowrap"><button class="btn" data-evedit="${esc(e.id)}" style="min-height:34px">Sửa</button></div>`:e.auto&&withBtns?'<span class="sm muted">từ đơn thuốc</span>':''}</li>`).join('')}</ul>`;
 }
 function openEvent(id,ret){
   const m=cur();if(!m)return;const e=(m.events||[]).find(x=>x.id===id)||{date:todayISO(),end:'',type:'Đổi liều',text:''};
@@ -1017,7 +1017,7 @@ function storyHTML(m,v,isLatest){
     h+=`<details class="sall"><summary>Xem cả ${s.n} chỉ số</summary><div class="vlist">${s.ids.map(id=>{const t=testById(id),r=refOf(v,id),f=flagOf(t,v.results[id],m.sex,r);return `<button type="button" class="vrow" data-test="${esc(id)}"><span>${esc(t.name)}</span><b class="${f}">${esc(v.results[id])}${ARROW[f]}</b><small>${esc(rangeText(t,m.sex,r)||t.unit||'')}</small></button>`;}).join('')}</div></details>`;
   }
   // 4. lời dặn của bác sĩ
-  if(adv.length)h+=`<div class="vadv"><div class="vh">Bác sĩ dặn</div><ul>${adv.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`;
+  if(adv.length)h+=`<div class="vadv"><div class="vh">Lời dặn của bác sĩ</div><ul>${adv.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`;
   // 5. việc tiếp theo
   if(na&&na.date>=v.date)h+=`<a class="snext" href="#tai-kham"><span>Hẹn tái khám</span><b>${esc(fmtDate(na.date))}${na.time?' lúc '+esc(na.time):''}</b><small>${esc(dueText(na.date))}${na.purpose?' · '+esc(na.purpose):''}</small></a>`;
   return `<div class="vsec story"><div class="vh">Tóm tắt lần khám</div>${h}<p class="sfoot">App tự tóm tắt từ phiếu để dễ tra cứu, không phải chẩn đoán. Kết quả cần bác sĩ điều trị đánh giá.${!s.n?'':isKid(m,v.date)?' Với trẻ em, khoảng tham chiếu in trên phiếu (hoặc app dùng khi phiếu không in) thường là của người lớn. Một số chỉ số ở trẻ khác người lớn, như creatinin thấp hơn, tỉ lệ lympho cao hơn; bác sĩ nhi đánh giá theo tuổi.':s.ids.some(id=>{const t=testById(id);return t.type==='num'&&!refOf(v,id);})?' Chỉ số nào phiếu không in khoảng tham chiếu thì app so với khoảng thường dùng cho người lớn; trẻ em và phụ nữ mang thai có thể khác.':''}</p></div>`;
@@ -1132,7 +1132,7 @@ function chartSVG(t,pts,sex,lref,W,H,evs){
 }
 
 
-/* ---------- toa thuốc, lịch tái khám, siêu âm / X-quang ---------- */
+/* ---------- đơn thuốc, lịch tái khám, siêu âm / X-quang ---------- */
 const WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
 const ISO=/^\d{4}-\d{2}-\d{2}$/;
 const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
@@ -1151,7 +1151,7 @@ function thumbs(files){return (files||[]).length?`<div class="thumbs" style="mar
 const MODS=['Siêu âm','Siêu âm Doppler','X-quang','CT','MRI','Nội soi','Điện tim','Khác'];
 function viewImg(el,m){
   const asc=imgOf(m.id),list=asc.slice().reverse();
-  let h=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Siêu âm, X-quang</h2></div>`;
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Chẩn đoán hình ảnh <small class="muted" style="font-weight:500;font-size:15px">siêu âm, X-quang, CT…</small></h2></div>`;
   if(!list.length){el.innerHTML=h+`<div class="card empty"><p class="muted">Chưa có kết quả siêu âm, X-quang nào. Bấm thêm kết quả, chụp phiếu để lưu kèm, chép phần kết luận và các số đo muốn theo dõi bằng biểu đồ.</p><button class="btn pri" data-act="fimgnew">Thêm kết quả đầu tiên</button></div>`;return;}
   const cp=commonOf(list,'place'),ct=commonOf(list,'title'),cm=commonOf(list,'modality');
   if(cp||ct)h+=`<p class="common">${ct?`<b>${esc(ct.replace(/\s*\(.*\)\s*$/,''))}</b>`:''}${cp?`${ct?' tại ':'Tại '}${esc(cp)}`:''}.</p>`;
@@ -1177,11 +1177,11 @@ function viewImg(el,m){
 }
 function viewRx(el,m){
   const all=rxOf(m.id),list=all.slice().reverse();
-  let h=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Toa thuốc</h2><button class="btn pri" data-act="rxnew">+ Thêm toa</button></div>`;
-  if(!list.length){el.innerHTML=h+`<div class="card empty"><p class="muted">Chưa có toa thuốc nào. Bấm thêm toa, chụp toa để lưu kèm, nhập tên thuốc, liều từng buổi và ngày hẹn tái khám (nếu có, app tự thêm vào lịch tái khám).</p><button class="btn pri" data-act="rxnew">Thêm toa đầu tiên</button></div>`;return;}
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Đơn thuốc</h2><button class="btn pri" data-act="rxnew">+ Thêm đơn thuốc</button></div>`;
+  if(!list.length){el.innerHTML=h+`<div class="card empty"><p class="muted">Chưa có đơn thuốc thuốc nào. Bấm thêm đơn, chụp đơn thuốc để lưu kèm, nhập tên thuốc, liều từng buổi và ngày hẹn tái khám (nếu có, app tự thêm vào lịch tái khám).</p><button class="btn pri" data-act="rxnew">Thêm đơn thuốc đầu tiên</button></div>`;return;}
   const cpl=commonOf(list,'place'),cdx=commonOf(list,'diagnosis');
   if(cpl||cdx)h+=`<p class="common">${cpl?`Kê tại <b>${esc(cpl)}</b>`:''}${cdx?`${cpl?', ':''}${esc(cdx)}`:''}.</p>`;
-  h+=list.map((r,i)=>`<div class="card tn tn-rose"><div class="visit"><div><b>${esc(fmtDate(r.date))}</b>${i===0?' <span class="tag">Toa mới nhất</span>':''}<div class="sm">${r.place&&r.place!==cpl?esc(r.place):''}${r.doctor?` <span class="muted">${r.place&&r.place!==cpl?'· ':''}${esc(drName(r.doctor))}</span>`:''}</div>${r.diagnosis&&r.diagnosis!==cdx?`<div class="sm muted">Chẩn đoán: ${esc(r.diagnosis)}</div>`:''}${r.nextDate?`<div class="sm">Hẹn tái khám: <b>${esc(fmtDate(r.nextDate))}</b></div>`:''}</div>
+  h+=list.map((r,i)=>`<div class="card tn tn-rose"><div class="visit"><div><b>${esc(fmtDate(r.date))}</b>${i===0?' <span class="tag">Đơn mới nhất</span>':''}<div class="sm">${r.place&&r.place!==cpl?esc(r.place):''}${r.doctor?` <span class="muted">${r.place&&r.place!==cpl?'· ':''}${esc(drName(r.doctor))}</span>`:''}</div>${r.diagnosis&&r.diagnosis!==cdx?`<div class="sm muted">Chẩn đoán: ${esc(r.diagnosis)}</div>`:''}${r.nextDate?`<div class="sm">Hẹn tái khám: <b>${esc(fmtDate(r.nextDate))}</b></div>`:''}</div>
     <div class="row" style="align-items:flex-start"><button class="btn" data-act="rxedit" data-id="${esc(r.id)}">Sửa</button><button class="btn danger" data-act="rxdel" data-id="${esc(r.id)}">Xóa</button></div></div>
     <div class="meds">${(r.items||[]).map(it=>{const sub=i===0?[it.days?it.days+' ngày':'',it.qty?'SL '+it.qty+(it.unit?' '+it.unit:''):'',it.how||''].filter(Boolean).join(' · '):'';return `<div class="med"><div><b>${esc(it.name)}</b>${it.str?' <span class="muted">'+esc(it.str)+'</span>':''}</div><div class="ds">${esc(doseLine(it))}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>`;}).join('')}</div>
     ${r.note?`<p class="sm muted" style="margin:6px 0 0">${esc(r.note)}</p>`:''}${thumbs(r.files)}</div>`).join('');
@@ -1191,7 +1191,7 @@ function viewAp(el,m){
   const all=apOf(m.id),t=todayISO();
   const up=all.filter(a=>!a.done&&a.date>=t),past=all.filter(a=>a.done||a.date<t).reverse();
   let h=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Lịch tái khám</h2><button class="btn pri" data-act="apnew">+ Thêm lịch hẹn</button></div>`;
-  if(!all.length){el.innerHTML=h+`<div class="card empty"><p class="muted">Chưa có lịch hẹn nào. Nhập ngày hẹn và chụp phiếu hẹn để lưu kèm. Ngày hẹn ghi trên toa thuốc cũng tự thêm vào đây.</p><button class="btn pri" data-act="apnew">Thêm lịch hẹn</button></div>`;return;}
+  if(!all.length){el.innerHTML=h+`<div class="card empty"><p class="muted">Chưa có lịch hẹn nào. Nhập ngày hẹn và chụp phiếu hẹn để lưu kèm. Ngày hẹn ghi trên đơn thuốc cũng tự thêm vào đây.</p><button class="btn pri" data-act="apnew">Thêm lịch hẹn</button></div>`;return;}
   const card=(a,big)=>{const st=!a.done&&a.date>=t?`<span class="due">${esc(dueText(a.date))}</span>`:a.done?'<span class="tag">Đã tái khám</span>':'<span class="tag A">Chưa đánh dấu đã khám</span>';
     return `<div class="card apc tn tn-teal ${big?'next':''}"><div class="big">${esc(fmtD2(a.date).slice(0,5))}<small>${esc(wday(a.date))} · ${esc(String(a.date).slice(0,4))}</small></div>
     <div><div class="row" style="gap:8px">${st}${a.time?`<b>${esc(a.time)}</b>`:''}</div>
@@ -1218,7 +1218,7 @@ function openForm(kind,id){
 }
 function renderForm(){
   const F=S.f;if(!F)return;const d=F.d,rx=F.kind==='rx',im=F.kind==='img',m=cur();
-  const KW=im?'kết quả':rx?'toa thuốc':'phiếu hẹn';
+  const KW=im?'kết quả':rx?'đơn thuốc':'phiếu hẹn';
   const fld=(k,label,type,full,ph)=>`<label class="f"${full?' style="grid-column:1/-1"':''}>${label}<input data-f="${k}" ${type?`type="${type}"`:''} value="${esc(d[k]||'')}" ${ph?`placeholder="${esc(ph)}"`:''} autocomplete="off"></label>`;
   const area=(k,label,ph)=>`<label class="f" style="grid-column:1/-1">${label}<textarea data-f="${k}" ${ph?`placeholder="${esc(ph)}"`:''}>${esc(d[k]||'')}</textarea></label>`;
   let body=`${F.warn?`<p class="note">${esc(F.warn)}</p>`:''}<div class="drop" style="padding:14px"><div class="row" style="justify-content:center"><label class="btn" style="cursor:pointer">Chụp / chọn ảnh ${KW}<input id="ffile" type="file" accept="image/*,application/pdf" multiple hidden></label></div>
@@ -1227,7 +1227,7 @@ function renderForm(){
     <div class="card" style="margin-top:10px"><div class="grid2">`+(im?
       fld('date','Ngày thực hiện','date')+`<label class="f">Loại<select data-f="modality">${MODS.map(x=>`<option ${x===d.modality?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`+fld('title','Kỹ thuật / chỉ định','',true)+fld('place','Nơi thực hiện')+fld('code','Mã phiếu')+fld('orderDoctor','Bác sĩ chỉ định')+fld('doctor','Bác sĩ đọc kết quả')+area('conclusion','Kết luận','Chép đúng phần kết luận của bác sĩ, mỗi ý một dòng')+area('findings','Mô tả chi tiết')+area('note','Ghi chú')
       :rx?
-      fld('date','Ngày kê toa','date')+fld('nextDate','Hẹn tái khám (nếu có)','date')+fld('doctor','Bác sĩ kê toa')+fld('place','Nơi khám')+fld('diagnosis','Chẩn đoán','',true)+area('note','Lời dặn / ghi chú')
+      fld('date','Ngày kê đơn','date')+fld('nextDate','Hẹn tái khám (nếu có)','date')+fld('doctor','Bác sĩ kê đơn')+fld('place','Nơi khám')+fld('diagnosis','Chẩn đoán','',true)+area('note','Lời dặn / ghi chú')
       :fld('date','Ngày hẹn','date')+fld('time','Giờ','time')+fld('place','Nơi khám')+fld('room','Phòng / khoa')+fld('doctor','Bác sĩ')+area('purpose','Nội dung tái khám','Ví dụ: xét nghiệm máu, siêu âm bụng')+area('prep','Cần chuẩn bị','Ví dụ: nhịn ăn sáng, chưa uống thuốc buổi sáng, mang sổ khám')+area('note','Ghi chú')+(F.id?`<label class="row" style="grid-column:1/-1"><input type="checkbox" data-f="done" ${d.done?'checked':''} style="width:22px;height:22px;min-height:0"> Đã tái khám</label>`:'')
     )+`</div></div>`;
   if(im){const opts=sortedTests().filter(t=>t.group==='Siêu âm'||(d.meas||[]).some(x=>x.tid===t.id));
@@ -1236,20 +1236,20 @@ function renderForm(){
       <label class="f">Giá trị<input data-mk="value" value="${esc(x.value)}" inputmode="decimal"></label>
       <button class="btn x" data-act="fmdel" data-i="${i}" aria-label="Bỏ số đo này" style="align-self:end">✕</button>
       ${!x.tid?`<label class="f" style="grid-column:1/-1">Tên số đo mới (nếu không có trong danh sách)<input data-mk="label" value="${esc(x.label)}" placeholder="Ví dụ: Kích thước gan"></label><label class="f">Đơn vị<input data-mk="unit" value="${esc(x.unit)}" placeholder="mm"></label>`:''}</div>`).join('');}
-  if(rx)body+=`<div class="row" style="justify-content:space-between;margin-top:4px"><h3 style="margin:0">Thuốc trong toa</h3><button class="btn" data-act="fadd">+ Thêm thuốc</button></div><p class="sm muted" style="margin:2px 0 0">Liều từng buổi ghi số viên/gói mỗi lần (ví dụ 1, 1/2); buổi không dùng để trống.</p>`+d.items.map((it,i)=>`<div class="it" data-it="${i}">
+  if(rx)body+=`<div class="row" style="justify-content:space-between;margin-top:4px"><h3 style="margin:0">Thuốc trong đơn</h3><button class="btn" data-act="fadd">+ Thêm thuốc</button></div><p class="sm muted" style="margin:2px 0 0">Liều từng buổi ghi số viên/gói mỗi lần (ví dụ 1, 1/2); buổi không dùng để trống.</p>`+d.items.map((it,i)=>`<div class="it" data-it="${i}">
     <label class="f">Tên thuốc<input data-ik="name" value="${esc(it.name)}" autocomplete="off"></label>
     <label class="f">Hàm lượng<input data-ik="str" value="${esc(it.str)}" placeholder="0,5 mg"></label>
     <button class="btn x" data-act="fdelit" data-i="${i}" aria-label="Bỏ thuốc này" style="align-self:end">✕</button>
     <div class="dz">${DOSE.map(([k,l])=>`<label class="f">${l}<input data-ik="${k}" value="${esc(it[k])}" inputmode="decimal"></label>`).join('')}<label class="f">Đơn vị<input data-ik="unit" value="${esc(it.unit)}"></label></div>
     <div class="dy"><label class="f">Số ngày<input data-ik="days" value="${esc(it.days)}" inputmode="numeric"></label><label class="f">Số lượng<input data-ik="qty" value="${esc(it.qty)}" inputmode="decimal"></label><label class="f">Cách dùng<input data-ik="how" value="${esc(it.how)}" placeholder="Uống 8h và 20h, trước ăn 1 giờ"></label></div></div>`).join('');
-  body+=`<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="fclose">Hủy</button><button class="btn pri" data-act="fsave" ${F.saving?'disabled':''}>${F.saving?'Đang lưu…':im?'Lưu kết quả':rx?'Lưu toa thuốc':'Lưu lịch hẹn'}</button></div>`;
-  $('#ov').innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-label="${im?'Kết quả hình ảnh':rx?'Toa thuốc':'Lịch hẹn tái khám'}"><div class="shead"><div><div class="muted sm">${esc(m?m.name:'')}</div><h2>${F.id?'Sửa':'Thêm'} ${im?'kết quả siêu âm, X-quang':rx?'toa thuốc':'lịch hẹn tái khám'}</h2></div><button class="btn x" data-act="fclose" aria-label="Đóng">✕</button></div>${body}</div></div>`;
+  body+=`<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-act="fclose">Hủy</button><button class="btn pri" data-act="fsave" ${F.saving?'disabled':''}>${F.saving?'Đang lưu…':im?'Lưu kết quả':rx?'Lưu đơn thuốc':'Lưu lịch hẹn'}</button></div>`;
+  $('#ov').innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-label="${im?'Kết quả hình ảnh':rx?'Đơn thuốc':'Lịch hẹn tái khám'}"><div class="shead"><div><div class="muted sm">${esc(m?m.name:'')}</div><h2>${F.id?'Sửa':'Thêm'} ${im?'kết quả siêu âm, X-quang':rx?'đơn thuốc':'lịch hẹn tái khám'}</h2></div><button class="btn x" data-act="fclose" aria-label="Đóng">✕</button></div>${body}</div></div>`;
 }
 async function formSave(){
   const F=S.f,m=cur();if(!F||!m)return;const d=F.d,rx=F.kind==='rx';
   if(F.kind==='img')return imgSave(F,m);
-  if(!d.date){toast(rx?'Bạn chọn ngày kê toa.':'Bạn chọn ngày hẹn.');return;}
-  if(rx){d.items=(d.items||[]).filter(it=>String(it.name||'').trim());if(!d.items.length){d.items=[blankItem()];toast('Toa chưa có thuốc nào.');renderForm();return;}}
+  if(!d.date){toast(rx?'Bạn chọn ngày kê đơn.':'Bạn chọn ngày hẹn.');return;}
+  if(rx){d.items=(d.items||[]).filter(it=>String(it.name||'').trim());if(!d.items.length){d.items=[blankItem()];toast('Đơn chưa có thuốc nào.');renderForm();return;}}
   F.saving=true;renderForm();
   try{
     const files=(F.keep||[]).slice();
@@ -1259,11 +1259,11 @@ async function formSave(){
     await db.doc((rx?'rx/':'appts/')+id).set(doc);
     let extra='';
     if(rx&&ISO.test(d.nextDate||'')&&!S.appts.some(a=>a.memberId===m.id&&a.date===d.nextDate)){
-      await db.doc('appts/'+uid('ap')).set({memberId:m.id,date:d.nextDate,time:'',place:d.place||'',room:'',doctor:d.doctor||'',purpose:'Tái khám theo toa ngày '+fmtDate(d.date),prep:'',note:'',done:false,rxId:id,files:[],updated:Date.now()});
+      await db.doc('appts/'+uid('ap')).set({memberId:m.id,date:d.nextDate,time:'',place:d.place||'',room:'',doctor:d.doctor||'',purpose:'Tái khám theo đơn ngày '+fmtDate(d.date),prep:'',note:'',done:false,rxId:id,files:[],updated:Date.now()});
       extra=' Đã thêm lịch hẹn '+fmtDate(d.nextDate)+'.';}
     (F.urls||[]).forEach(u=>u&&URL.revokeObjectURL(u));S.f=null;closeOv();
     const v=rx?'toa-thuoc':'tai-kham';if(location.hash.slice(1)!==v)location.hash=v;else render();window.scrollTo(0,0);
-    toast((rx?'Đã lưu toa thuốc.':'Đã lưu lịch hẹn.')+extra,6000);
+    toast((rx?'Đã lưu đơn thuốc.':'Đã lưu lịch hẹn.')+extra,6000);
   }catch(e){F.saving=false;renderForm();toast('Chưa lưu được ('+((e&&(e.name||e.message))||'lỗi')+'). Bạn bấm Lưu lại.',7000);}
 }
 async function imgSave(F,m){
@@ -1299,7 +1299,7 @@ async function formAct(el){
   else if(a==='rxedit')openForm('rx',id);
   else if(a==='apedit')openForm('ap',id);
   else if(a==='rxdel'||a==='apdel'){const rx=a==='rxdel',x=(rx?S.rx:S.appts).find(y=>y.id===id);if(!x)return;
-    if(!await ask(`Xóa ${rx?'toa thuốc':'lịch hẹn'} ngày ${fmtDate(x.date)}? Không khôi phục được.`,'Xóa',true))return;
+    if(!await ask(`Xóa ${rx?'đơn thuốc':'lịch hẹn'} ngày ${fmtDate(x.date)}? Không khôi phục được.`,'Xóa',true))return;
     try{await db.doc((rx?'rx/':'appts/')+id).delete();for(const f of x.files||[])await assets.delete(f.id).catch(()=>{});toast('Đã xóa.');}catch(e){toast('Chưa xóa được.');}}
   else if(a==='apdone'){const x=S.appts.find(y=>y.id===id);if(!x)return;const d=Object.assign({},x,{done:!x.done,updated:Date.now()});delete d.id;
     try{await db.doc('appts/'+id).set(d);toast(d.done?'Đã đánh dấu đã tái khám.':'Đã bỏ đánh dấu.');}catch(e){toast('Chưa lưu được.');}}
@@ -1380,7 +1380,7 @@ function renderImport(){
       ${I.memberSel==='__new'?`<label class="f">Họ tên<input id="i_nname" value="${esc((I.newMember||{}).name||'')}"></label><label class="f">Ngày sinh<input id="i_ndob" type="date" value="${esc((I.newMember||{}).dob||'')}"></label><label class="f">Giới tính<select id="i_nsex"><option value="M">Nam</option><option value="F" ${(I.newMember||{}).sex==='F'?'selected':''}>Nữ</option></select></label>`:''}
       <label class="f">Nơi khám<input id="i_place" value="${esc(I.place||'')}"></label>
       <label class="f">${I.kind==='visit'?'Bác sĩ khám':'Bác sĩ chỉ định'}<input id="i_doc" value="${esc(I.doctor||'')}"></label>
-      <label class="f adv" style="grid-column:1/-1">Bác sĩ dặn, lưu ý <small class="muted">(mỗi dòng một ý)</small><textarea id="i_adv" rows="${Math.min(10,Math.max(3,String(I.advice||'').split('\n').reduce((n,l)=>n+Math.ceil((l.length+1)/34),0)+1))}" placeholder="Ví dụ: Tập vận động có trợ giúp; Nhịn ăn trước khi lấy máu…">${esc(I.advice||'')}</textarea></label>
+      <label class="f adv" style="grid-column:1/-1">Lời dặn của bác sĩ, lưu ý <small class="muted">(mỗi dòng một ý)</small><textarea id="i_adv" rows="${Math.min(10,Math.max(3,String(I.advice||'').split('\n').reduce((n,l)=>n+Math.ceil((l.length+1)/34),0)+1))}" placeholder="Ví dụ: Tập vận động có trợ giúp; Nhịn ăn trước khi lấy máu…">${esc(I.advice||'')}</textarea></label>
       <label class="f" style="grid-column:1/-1">Ghi chú (chẩn đoán, mã phiếu…)<textarea id="i_note">${esc(I.note||'')}</textarea></label></div>
       ${I.appt?`<div class="apbox"><label class="ck"><input type="checkbox" id="i_apon" ${I.appt.on?'checked':''}> <b>Thêm vào lịch tái khám</b></label><div class="grid2"><label class="f">Ngày hẹn<input id="i_apdate" type="date" value="${esc(I.appt.date||'')}"></label><label class="f">Nội dung<input id="i_appur" value="${esc(I.appt.purpose||'')}"></label></div></div>`:''}
       ${dup?`<p class="note" style="margin-bottom:0">Đã có lần khám ngày ${esc(fmtDate(I.date))}. Khi lưu, các chỉ số này sẽ được gộp vào lần khám đó.</p>`:''}</div>
@@ -1532,7 +1532,7 @@ function toReview(d){
   }
   const qw=I.qn>1?`Bạn chọn ${I.allFiles.length} file, app tách thành ${I.qn} lần khám theo ngày trên phiếu. Đây là phiếu ${I.qi}/${I.qn}: kiểm rồi bấm Lưu, app chuyển sang phiếu kế tiếp. `:'';
   const dw=I.noDate?'Chưa đọc được ngày lấy mẫu trên phiếu này: bạn chọn ngày theo phiếu. ':'';
-  I.warn=qw+dw+(I.kind==='visit'?'Phiếu này không có bảng xét nghiệm (phiếu khám hoặc toa thuốc). App đã lấy '+[onlyVit?'sinh hiệu':'',d.diagnosis?'chẩn đoán':'',(d.adviceItems||[]).length?'lời dặn của bác sĩ ('+d.adviceItems.length+' ý)':'',I.appt?'lịch tái khám':''].filter(Boolean).join(', ')+'. Bạn kiểm lại rồi bấm Lưu. Thuốc trong toa thì nhập ở tab Toa thuốc.'
+  I.warn=qw+dw+(I.kind==='visit'?'Phiếu này không có bảng xét nghiệm (phiếu khám hoặc đơn thuốc). App đã lấy '+[onlyVit?'sinh hiệu':'',d.diagnosis?'chẩn đoán':'',(d.adviceItems||[]).length?'lời dặn của bác sĩ ('+d.adviceItems.length+' ý)':'',I.appt?'lịch tái khám':''].filter(Boolean).join(', ')+'. Bạn kiểm lại rồi bấm Lưu. Thuốc trong đơn thì nhập ở tab Đơn thuốc.'
     :rows.length?'':'Không tìm thấy chỉ số nào trên phiếu. Bạn chụp lại thẳng và rõ hơn, hoặc bấm "+ Thêm dòng" để nhập tay.');
   addSafetyWarn(I);
   renderImport();
@@ -1641,7 +1641,7 @@ document.addEventListener('click',async e=>{
     else if(a==='saveimp'){saveImport();}
     else if(a==='saveperson'){const o=readProfile();if(!o.name){toast('Bạn nhập họ tên.');return;}const m=cur();const id=m?m.id:uid('m');try{await db.doc('members/'+id).set(Object.assign({},m?Object.fromEntries(Object.entries(m).filter(([k])=>k!=='id')):{},o));S.member=id;store.set('sxn_member',id);closeOv();toast('Đã lưu hồ sơ.');}catch(err){toast('Chưa lưu được.');}}
     else if(a==='savenewperson'){const o=readProfile();if(!o.name){toast('Bạn nhập họ tên.');return;}const id=uid('m');try{await db.doc('members/'+id).set(Object.assign({history:'',meds:'',allergy:'',note:'',created:Date.now()},o));S.member=id;store.set('sxn_member',id);closeOv();toast('Đã tạo hồ sơ.');render();}catch(err){toast('Chưa lưu được.');}}
-    else if(a==='delperson'){const m=cur();if(!m)return;const vs=visitsOf(m.id);if(!await backupGate('hồ sơ '+m.name))return;if(!await ask(`Xóa hồ sơ ${m.name} cùng ${vs.length} lần khám, toa thuốc, lịch hẹn, kết quả siêu âm và ảnh đính kèm? Không khôi phục được.`,'Xóa hồ sơ',true))return;try{for(const [col,arr] of [['visits',vs],['rx',rxOf(m.id)],['appts',apOf(m.id)],['imaging',imgOf(m.id)]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}await db.doc('members/'+m.id).delete();S.member=null;S.view='ho-so';location.hash='ho-so';toast('Đã xóa hồ sơ.');}catch(err){toast('Chưa xóa xong, bạn thử lại.');}}
+    else if(a==='delperson'){const m=cur();if(!m)return;const vs=visitsOf(m.id);if(!await backupGate('hồ sơ '+m.name))return;if(!await ask(`Xóa hồ sơ ${m.name} cùng ${vs.length} lần khám, đơn thuốc, lịch hẹn, kết quả siêu âm và ảnh đính kèm? Không khôi phục được.`,'Xóa hồ sơ',true))return;try{for(const [col,arr] of [['visits',vs],['rx',rxOf(m.id)],['appts',apOf(m.id)],['imaging',imgOf(m.id)]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}await db.doc('members/'+m.id).delete();S.member=null;S.view='ho-so';location.hash='ho-so';toast('Đã xóa hồ sơ.');}catch(err){toast('Chưa xóa xong, bạn thử lại.');}}
     return;}
 });
 function openPerson(){$('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet"><div class="shead"><h2>Thêm hồ sơ</h2><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>${profileForm(null)}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-act="savenewperson">Tạo hồ sơ</button></div></div></div>`;}
@@ -1711,16 +1711,16 @@ function viewSettings(el){
   el.innerHTML=`<div class="set" style="max-width:760px">
   <div class="card"><h3>Cài app lên màn hình chính</h3>${st?'<p class="ok">App đang chạy như ứng dụng đã cài.</p>':installEvt?`<p>Cài để mở nhanh từ màn hình chính, chạy toàn màn hình và dùng không cần kết nối internet.</p><button class="btn pri" data-act="install">Cài app</button>`:isIOS()?`<p>Trên iPhone/iPad, mở trang này bằng <b>Safari</b>:</p><ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen), bấm <b>Thêm</b>.</li><li>Từ nay mở app bằng biểu tượng <b>Sổ xét nghiệm</b> trên màn hình chính.</li></ol>`:`<p>Trên Android, mở trang này bằng <b>Chrome</b>, bấm menu <b>⋮</b> rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</p>`}
     <p class="sm muted">Sau khi cài trên Android, bạn có thể mở phiếu trong UMC Care, Zalo hay trình xem PDF, bấm <b>Chia sẻ</b> và chọn <b>Sổ xét nghiệm</b> để nạp thẳng vào app.</p></div>
-  <div class="card"><h3>Sao lưu dữ liệu</h3><p>Hiện có ${S.members.length} hồ sơ, ${nV} lần khám, ${S.rx.length} toa thuốc, ${S.appts.length} lịch hẹn, ${S.img.length} kết quả siêu âm/X-quang, ${nF} ảnh/PDF đính kèm. Lần sao lưu gần nhất: <b>${esc(lb)}</b>.</p>
+  <div class="card"><h3>Sao lưu dữ liệu</h3><p>Hiện có ${S.members.length} hồ sơ, ${nV} lần khám, ${S.rx.length} đơn thuốc, ${S.appts.length} lịch hẹn, ${S.img.length} kết quả siêu âm/X-quang, ${nF} ảnh/PDF đính kèm. Lần sao lưu gần nhất: <b>${esc(lb)}</b>.</p>
     <p class="sm muted">Dữ liệu chỉ nằm trên máy này. Nếu xóa app, xóa dữ liệu trình duyệt hay đổi điện thoại thì mất, nên sau mỗi lần nạp phiếu hãy tải một file sao lưu và cất vào Zalo "Cloud của tôi", Google Drive hoặc email cho chính mình. File sao lưu chứa thông tin sức khỏe, đừng gửi cho người ngoài.</p>
     <label class="row sm" style="margin:6px 0"><input type="checkbox" id="bkfiles" style="width:22px;min-height:0" ${nF?'checked':''}> Kèm ảnh/PDF phiếu gốc (file sẽ lớn hơn)</label>
     <div class="row"><button class="btn pri" data-act="export">Tải file sao lưu</button><button class="btn" data-act="restore">Khôi phục từ file sao lưu</button></div>
     <p class="sm muted">Khôi phục sẽ gộp vào dữ liệu hiện có (lần khám trùng mã được thay bằng bản trong file). Dùng cách này để chuyển sang điện thoại mới hoặc cho người nhà cùng xem.</p></div>
   <div class="card"><h3>Riêng tư và an toàn</h3><p class="sm">Không cần tài khoản, không thu thập thông tin cá nhân. Phiếu được đọc ngay trên máy; hồ sơ, kết quả và ảnh phiếu chỉ lưu trong điện thoại này, không gửi lên máy chủ nào. App không có quảng cáo. File sao lưu chỉ ra khỏi máy khi chính bạn gửi đi; nên tải file sao lưu định kỳ vì dữ liệu chỉ có trên máy này. ${persisted===true?'<span class="ok">Trình duyệt đã đồng ý giữ dữ liệu lâu dài.</span>':`<button class="btn" data-act="persist" style="min-height:34px">Xin giữ dữ liệu lâu dài</button>`}</p>
     <p class="sm muted">App chỉ giúp ghi chép và tra cứu; đánh giá kết quả là việc của bác sĩ. Khoảng tham chiếu lấy theo phiếu khi có; phiếu thường ghi khoảng của người lớn.</p></div>
-  <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, toa thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
+  <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, đơn thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
     <p class="sm muted" style="margin-top:10px">Muốn xóa hẳn hồ sơ này: vào tab Hồ sơ, bấm Sửa, kéo xuống bấm Xóa hồ sơ này.</p>`:'<p class="sm muted">Chưa có hồ sơ nào.</p>'}
-    ${S.members.length>1?`<details class="wipeall"><summary>Xóa dữ liệu của tất cả ${S.members.length} người</summary><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, toa thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></details>`:''}</div>
+    ${S.members.length>1?`<details class="wipeall"><summary>Xóa dữ liệu của tất cả ${S.members.length} người</summary><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, đơn thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></details>`:''}</div>
   <p class="sm muted">Sổ xét nghiệm · phiên bản ${esc(APP_VERSION)} · miễn phí. Dùng pdf.js (Mozilla) và Tesseract.js để đọc phiếu.</p></div>`;
 }
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});
@@ -1741,7 +1741,7 @@ async function doRestore(f){
   try{
     const d=JSON.parse(await f.text());
     if(!d||!Array.isArray(d.members)||!Array.isArray(d.visits))throw new Error('File không phải bản sao lưu của Sổ xét nghiệm');
-    const nNew=d.visits.filter(v=>!S.visits.some(x=>x.id===v.id)).length,ex=[['rx','toa thuốc'],['appts','lịch hẹn'],['imaging','kết quả siêu âm/X-quang']].filter(([k])=>Array.isArray(d[k])&&d[k].length).map(([k,l])=>d[k].length+' '+l);
+    const nNew=d.visits.filter(v=>!S.visits.some(x=>x.id===v.id)).length,ex=[['rx','đơn thuốc'],['appts','lịch hẹn'],['imaging','kết quả siêu âm/X-quang']].filter(([k])=>Array.isArray(d[k])&&d[k].length).map(([k,l])=>d[k].length+' '+l);
     if(!await ask(`Khôi phục ${d.members.length} hồ sơ và ${d.visits.length} lần khám (${nNew} lần khám mới)${ex.length?', '+ex.join(', '):''} từ file này vào máy?`,'Khôi phục'))return;
     const strip=o=>{const c=Object.assign({},o);delete c.sample;return c;};
     for(const m of d.members)if(m&&m.id)await LS.putRaw('members',strip(m));
@@ -1756,7 +1756,7 @@ async function wipePerson(){
   const m=cur();if(!m)return;
   const vs=visitsOf(m.id),rx=rxOf(m.id),ap=apOf(m.id),im=imgOf(m.id);
   if(!await backupGate('dữ liệu của '+m.name))return;
-  const parts=[vs.length+' lần khám',rx.length+' toa thuốc',ap.length+' lịch hẹn',im.length+' kết quả siêu âm/X-quang',(m.growth||[]).length+' lần cân đo',(m.events||[]).length+' mốc điều trị'];
+  const parts=[vs.length+' lần khám',rx.length+' đơn thuốc',ap.length+' lịch hẹn',im.length+' kết quả siêu âm/X-quang',(m.growth||[]).length+' lần cân đo',(m.events||[]).length+' mốc điều trị'];
   if(!await ask(`Xóa dữ liệu của ${m.name}: ${parts.join(', ')} và ảnh phiếu đính kèm? Hồ sơ vẫn giữ. Không khôi phục được nếu chưa có file sao lưu.`,'Xóa dữ liệu',true))return;
   try{
     for(const [col,arr] of [['visits',vs],['rx',rx],['appts',ap],['imaging',im]])for(const v of arr){await db.doc(col+'/'+v.id).delete();for(const f of v.files||[])await assets.delete(f.id).catch(()=>{});}

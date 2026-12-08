@@ -1,11 +1,12 @@
 /* Danh mục xét nghiệm mặc định — dùng chung cho app và bộ đọc phiếu */
-var GROUPS=['Chỉ số cơ thể','Công thức máu','Đông máu','Đường huyết','Mỡ máu','Chức năng gan','Chức năng thận','Điện giải','Nồng độ thuốc','Miễn dịch','Nước tiểu','Nội tiết','Marker ung thư','Siêu âm','Khác'];
+var GROUPS=['Chỉ số cơ thể','Sinh hiệu','Công thức máu','Đông máu','Đường huyết','Mỡ máu','Chức năng gan','Chức năng thận','Điện giải','Nồng độ thuốc','Miễn dịch','Nước tiểu','Nội tiết','Marker ung thư','Siêu âm','Khác'];
 function defaultTests(){
   const L=[];let o=0;
   const T=(group,id,name,unit,lo,hi,aliases,ex)=>L.push(Object.assign({id,group,name,unit,lo,hi,loF:null,hiF:null,type:'num',normal:'',aliases:aliases||[],order:o++},ex||{}));
   const X=(group,id,name,aliases)=>L.push({id,group,name,unit:'',lo:null,hi:null,loF:null,hiF:null,type:'text',normal:'Âm tính',aliases:aliases||[],order:o++});
   let g='Chỉ số cơ thể';
   T(g,'wt','Cân nặng','kg',null,null,['can nang']);T(g,'ht','Chiều cao','cm',null,null,['chieu cao']);T(g,'bmi','BMI','kg/m²',18.5,22.9,['bmi']);
+  g='Sinh hiệu';
   T(g,'sbp','Huyết áp tâm thu','mmHg',90,130,['ha tam thu']);T(g,'dbp','Huyết áp tâm trương','mmHg',60,85,['ha tam truong']);T(g,'hr','Nhịp tim','lần/phút',60,100,['mach']);
   g='Công thức máu';
   T(g,'wbc','Bạch cầu (WBC)','G/L',4,10,['wbc','bach cau','so luong bach cau']);T(g,'neu','Bạch cầu trung tính (NEU%)','%',45,75,['neu','neu%']);T(g,'neu_abs','Bạch cầu trung tính (NEU#)','G/L',1.8,7.5,['neu#']);

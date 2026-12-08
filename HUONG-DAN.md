@@ -1,6 +1,6 @@
 # Sổ xét nghiệm gia đình — bản cài điện thoại, miễn phí
 
-App lưu và tra cứu nhanh kết quả khám định kỳ của gia đình: nạp phiếu xét nghiệm (file PDF của bệnh viện hoặc ảnh chụp), app tự đọc chỉ số, lưu lại và vẽ biểu đồ qua từng lần khám. Kèm toa thuốc, lịch tái khám, siêu âm/X-quang, cân nặng · chiều cao và trang tóm tắt cho bác sĩ.
+App lưu và tra cứu nhanh kết quả khám định kỳ của gia đình: nạp phiếu xét nghiệm (file PDF của bệnh viện hoặc ảnh chụp), app tự đọc chỉ số, lưu lại và vẽ biểu đồ qua từng lần khám. Kèm đơn thuốc, lịch tái khám, siêu âm/X-quang, cân nặng · chiều cao và trang tóm tắt cho bác sĩ.
 
 Phiên bản 2.7 (01/12/2026). Cập nhật từ bản cũ: upload đè toàn bộ file, dữ liệu cũ trên điện thoại người dùng được giữ nguyên.
 
@@ -34,7 +34,7 @@ Sau khi cài trên Android: trong UMC Care, Zalo hay trình xem PDF, bấm **Chi
 3. Bấm **Lưu & vẽ biểu đồ**.
 4. Đơn vị: app tự đổi về một đơn vị chuẩn (ví dụ creatinin mg/dL → µmol/L, hemoglobin g/dL → g/L, bạch cầu /mm³ → G/L, HbA1c mmol/mol → %) để biểu đồ của các nơi khám khác nhau nối được với nhau. Màn soát ghi rõ "phiếu ghi … → đã đổi …"; nếu app nhận sai đơn vị, chọn lại ở ô "Đơn vị trên phiếu".
 5. **Hồ sơ** (trang mở đầu): lịch hẹn tới, thuốc đang dùng, xét nghiệm gần nhất, cân nặng · chiều cao, siêu âm gần nhất, các mốc điều trị — vừa đúng một màn hình để đưa bác sĩ xem. Thanh **Tóm lược cho bác sĩ** ở cuối: bấm vào để mở bảng chi tiết (thuốc, mốc, xét nghiệm 3 lần gần nhất, siêu âm, lịch hẹn) và nút **In / lưu PDF**. Nút **Sửa** để sửa thông tin hoặc xóa hồ sơ.
-6. **Toa thuốc**: bấm **+ Thêm toa**, chụp toa để lưu kèm, nhập tên thuốc, hàm lượng, liều sáng/trưa/chiều/tối. Ghi ngày hẹn tái khám trên toa thì app tự thêm vào lịch hẹn. Với thuốc chống thải ghép (Tacrolimus, Cyclosporin, Mycophenolate, Everolimus…), app tự ghi mốc "Theo toa / Đổi liều / Ngưng thuốc" lên biểu đồ.
+6. **Đơn thuốc**: bấm **+ Thêm đơn thuốc**, chụp đơn để lưu kèm, nhập tên thuốc, hàm lượng, liều sáng/trưa/chiều/tối. Ghi ngày hẹn tái khám trên đơn thuốc thì app tự thêm vào lịch hẹn. Với thuốc chống thải ghép (Tacrolimus, Cyclosporin, Mycophenolate, Everolimus…), app tự ghi mốc "Theo đơn / Đổi liều / Ngưng thuốc" lên biểu đồ.
 7. **Tái khám**: lịch hẹn sắp tới (còn bao nhiêu ngày, cần chuẩn bị gì), bấm **Đã tái khám** sau khi đi khám.
 8. **Siêu âm, X-quang**: đang ở tab này thì bấm nút **Nạp phiếu kết quả mới** ở đầu trang, chép phần kết luận, thêm số đo muốn theo dõi (ví dụ RI động mạch gan, chiều dài lách); số đo có biểu đồ như xét nghiệm. Kết luận mới so với lần trước được in đậm.
 9. **Cân nặng · chiều cao**: bấm ô màu vàng cát ở Hồ sơ để thêm số đo; BMI tự tính. Với trẻ em, app không tô màu BMI vì bác sĩ đánh giá BMI theo tuổi.
@@ -44,7 +44,7 @@ Sau khi cài trên Android: trong UMC Care, Zalo hay trình xem PDF, bấm **Chi
 
 ## Lưu ý
 
-- App tự đọc **phiếu xét nghiệm**. Toa thuốc, phiếu hẹn và kết quả siêu âm thì nhập tay (ảnh chụp được lưu kèm để xem lại).
+- App tự đọc **phiếu xét nghiệm**. Đơn thuốc, phiếu hẹn và kết quả siêu âm thì nhập tay (ảnh chụp được lưu kèm để xem lại).
 - File PDF có chữ (như phiếu UMC Care) đọc chính xác. Ảnh chụp đọc bằng nhận dạng chữ trên máy nên có thể sai, luôn kiểm lại trước khi lưu.
 - Lần đầu đọc ảnh, app tải bộ nhận chữ tiếng Việt (khoảng 6 MB). Sau đó đọc phiếu không cần kết nối internet.
 - Xóa app hoặc xóa dữ liệu trình duyệt sẽ mất dữ liệu, nên hãy sao lưu.
