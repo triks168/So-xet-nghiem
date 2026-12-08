@@ -433,6 +433,11 @@ nav a,nav a:not(.on){color:var(--bandmute)}nav a.on{color:var(--bandink);border-
 .sosimg{display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line);border-radius:10px}
 .calb{margin-left:0}.calv{background:var(--brand2);border-radius:11px;padding:10px 12px;margin-bottom:10px}
 @media(max-width:420px){.sosr{grid-template-columns:1fr}.sosr>span{padding:0}}
+/* sheet tránh tai thỏ / thanh giờ và vạch home của iPhone (08/12) */
+.sheetbg{padding-top:env(safe-area-inset-top)}
+.sheet{max-height:94vh;max-height:calc(100dvh - env(safe-area-inset-top) - 10px);padding-bottom:calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(min-width:760px){.sheet{max-height:90vh;max-height:calc(100dvh - env(safe-area-inset-top) - 40px)}}
+.shead{top:-12px}.shead .btn.x{flex:none}
 </style>
 <script>try{var t=localStorage.getItem('sxn_theme')||'kem';if(t!=='auto')document.documentElement.setAttribute('data-sxn',t)}catch(e){document.documentElement.setAttribute('data-sxn','kem')}</script>
 </head>
@@ -502,7 +507,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.23 (08/12/2026)';
+const APP_VERSION='2.23.1 (08/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
