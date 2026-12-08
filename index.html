@@ -466,7 +466,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.20.2 (04/12/2026)';
+const APP_VERSION='2.20.3 (08/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -540,7 +540,7 @@ function render(){
     <p>Lưu và tra cứu nhanh kết quả khám của từng người trong nhà: kết quả xét nghiệm (app tự đọc phiếu PDF hoặc ảnh chụp), toa thuốc, lịch tái khám, siêu âm, cân nặng và chiều cao. Mỗi chỉ số có biểu đồ qua các lần khám, và có trang tóm tắt để đưa bác sĩ.</p>
     <div class="row" style="margin:12px 0"><button class="btn pri" data-act="import">Nạp phiếu đầu tiên</button><button class="btn" data-act="addperson">Tạo hồ sơ thủ công</button><button class="btn" data-act="restore">Khôi phục từ file sao lưu</button></div>
     <p class="sm muted">Mọi dữ liệu và việc đọc phiếu đều nằm ngay trên điện thoại này, không gửi lên máy chủ nào, không cần tài khoản. Nhớ thỉnh thoảng vào <a href="#cai-dat">Sao lưu</a> để cất một bản dự phòng. App chỉ giúp ghi chép, không thay cho đánh giá của bác sĩ.</p>
-    ${isStandalone()?'':`<p class="sm"><a href="#cai-dat">Cài app lên màn hình chính</a> để mở nhanh và dùng khi không có mạng.</p>`}<p class="sm"><a href="gioi-thieu/">Xem giới thiệu app</a></p></div>`;return;}
+    ${isStandalone()?'':`<p class="sm"><a href="#cai-dat">Cài app lên màn hình chính</a> để mở nhanh và dùng không cần kết nối internet.</p>`}<p class="sm"><a href="gioi-thieu/">Xem giới thiệu app</a></p></div>`;return;}
   ({'chi-so':viewInd,'bang':viewTable,'lan-kham':viewVisits,'hinh-anh':viewImg,'toa-thuoc':viewRx,'tai-kham':viewAp,'ho-so':viewProfile})[S.view](el,cur());
   hydrateFiles(el);
 }
@@ -1161,7 +1161,7 @@ function renderImport(){
       <p class="sm muted" style="margin:10px 2px 0">Phiếu được đọc ngay trên máy này, không gửi đi đâu.</p>
       <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn" data-act="manualfromimp">Nhập tay</button><button class="btn pri" data-act="read" ${I.files.length?'':'disabled'}>Đọc phiếu (${I.files.length} file)</button></div>`;
   }else if(I.step==='reading'){
-    body=`<div class="empty"><div class="spin"></div><p><b id="rdst">${esc(I.status||'Đang đọc phiếu…')}</b></p><div class="bar"><i id="rdbar" style="width:${Math.round((I.pct||0)*100)}%"></i></div><p class="sm muted">File PDF có chữ: vài giây. Ảnh chụp: khoảng 10–40 giây mỗi trang. Lần đầu đọc ảnh, app tải bộ nhận chữ tiếng Việt (khoảng 6 MB), lần sau dùng được cả khi không có mạng.</p><button class="btn" data-act="stop">Dừng</button></div>`;
+    body=`<div class="empty"><div class="spin"></div><p><b id="rdst">${esc(I.status||'Đang đọc phiếu…')}</b></p><div class="bar"><i id="rdbar" style="width:${Math.round((I.pct||0)*100)}%"></i></div><p class="sm muted">File PDF có chữ: vài giây. Ảnh chụp: khoảng 10–40 giây mỗi trang. Lần đầu đọc ảnh, app tải bộ nhận chữ tiếng Việt (khoảng 6 MB), lần sau đọc phiếu không cần kết nối internet.</p><button class="btn" data-act="stop">Dừng</button></div>`;
   }else if(I.step==='review'||I.step==='saving'){
     const sex=I.memberSel==='__new'?(I.newMember&&I.newMember.sex)||'M':((S.members.find(m=>m.id===I.memberSel)||{}).sex||'M');
     const opts=sortedTests();
@@ -1504,7 +1504,7 @@ function viewSettings(el){
   const lb=meta.lastBackup?fmtDate(meta.lastBackup.slice(0,10)):'chưa có';
   const st=isStandalone();
   el.innerHTML=`<div class="set" style="max-width:760px">
-  <div class="card"><h3>Cài app lên màn hình chính</h3>${st?'<p class="ok">App đang chạy như ứng dụng đã cài.</p>':installEvt?`<p>Cài để mở nhanh từ màn hình chính, chạy toàn màn hình và dùng được khi không có mạng.</p><button class="btn pri" data-act="install">Cài app</button>`:isIOS()?`<p>Trên iPhone/iPad, mở trang này bằng <b>Safari</b>:</p><ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen), bấm <b>Thêm</b>.</li><li>Từ nay mở app bằng biểu tượng <b>Sổ xét nghiệm</b> trên màn hình chính.</li></ol>`:`<p>Trên Android, mở trang này bằng <b>Chrome</b>, bấm menu <b>⋮</b> rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</p>`}
+  <div class="card"><h3>Cài app lên màn hình chính</h3>${st?'<p class="ok">App đang chạy như ứng dụng đã cài.</p>':installEvt?`<p>Cài để mở nhanh từ màn hình chính, chạy toàn màn hình và dùng không cần kết nối internet.</p><button class="btn pri" data-act="install">Cài app</button>`:isIOS()?`<p>Trên iPhone/iPad, mở trang này bằng <b>Safari</b>:</p><ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen), bấm <b>Thêm</b>.</li><li>Từ nay mở app bằng biểu tượng <b>Sổ xét nghiệm</b> trên màn hình chính.</li></ol>`:`<p>Trên Android, mở trang này bằng <b>Chrome</b>, bấm menu <b>⋮</b> rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</p>`}
     <p class="sm muted">Sau khi cài trên Android, bạn có thể mở phiếu trong UMC Care, Zalo hay trình xem PDF, bấm <b>Chia sẻ</b> và chọn <b>Sổ xét nghiệm</b> để nạp thẳng vào app.</p></div>
   <div class="card"><h3>Sao lưu dữ liệu</h3><p>Hiện có ${S.members.length} hồ sơ, ${nV} lần khám, ${S.rx.length} toa thuốc, ${S.appts.length} lịch hẹn, ${S.img.length} kết quả siêu âm/X-quang, ${nF} ảnh/PDF đính kèm. Lần sao lưu gần nhất: <b>${esc(lb)}</b>.</p>
     <p class="sm muted">Dữ liệu chỉ nằm trên máy này. Nếu xóa app, xóa dữ liệu trình duyệt hay đổi điện thoại thì mất, nên sau mỗi lần nạp phiếu hãy tải một file sao lưu và cất vào Zalo "Cloud của tôi", Google Drive hoặc email cho chính mình. File sao lưu chứa thông tin sức khỏe, đừng gửi cho người ngoài.</p>
