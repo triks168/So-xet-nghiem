@@ -903,12 +903,13 @@ function apICS(a,m){const I=apInfo(a,m),now=new Date().toISOString().replace(/[-
     'SUMMARY:'+icsEsc(I.title),...(I.loc?['LOCATION:'+icsEsc(I.loc)]:[]),...(I.det?['DESCRIPTION:'+icsEsc(I.det)]:[]),...A,'END:VEVENT','END:VCALENDAR'];
   return L.map(icsFold).join('\r\n')+'\r\n';}
 function apGCal(a,m){const I=apInfo(a,m);const q=new URLSearchParams({action:'TEMPLATE',text:I.title,dates:I.tm?I.st+'/'+I.en:I.d+'/'+I.d,ctz:'Asia/Ho_Chi_Minh'});if(I.loc)q.set('location',I.loc);if(I.det)q.set('details',I.det);return 'https://calendar.google.com/calendar/render?'+q.toString();}
+const IS_ART=!!(window.claude&&typeof window.claude.use==='function');
 function openCal(id){const a=S.appts.find(x=>x.id===id);if(!a)return;const m=S.members.find(x=>x.id===a.memberId)||cur();const I=apInfo(a,m);
   $('#ov').innerHTML=`<div class="sheetbg" data-close="1"><div class="sheet" role="dialog" aria-label="Thêm vào lịch điện thoại"><div class="shead"><h2>Thêm vào lịch điện thoại</h2><button class="btn x" data-close="1" aria-label="Đóng">✕</button></div>
   <div class="calv"><b>${esc(I.title)}</b><div>${esc(fmtDate(a.date))}${I.tm?' lúc '+esc(a.time):' (cả ngày)'}${I.loc?' · '+esc(I.loc):''}</div>${I.det?`<div class="sm muted" style="white-space:pre-line;margin-top:4px">${esc(I.det)}</div>`:''}</div>
   <p class="sm">Lịch điện thoại sẽ nhắc 3 lần: <b>trước 3 ngày</b>, <b>trước 1 ngày</b> và <b>${I.tm?'2 giờ trước giờ hẹn':'6 giờ sáng hôm khám'}</b>. Tiêu đề chỉ ghi "Tái khám" và tên gọi, không ghi chẩn đoán hay tên thuốc, vì màn hình khoá ai cũng thấy.</p>
-  <div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><button class="btn pri" data-calics="${esc(a.id)}">Tải file lịch (iPhone, Android)</button><a class="btn" href="${esc(apGCal(a,m))}" target="_blank" rel="noopener">Mở bằng Google Lịch</a></div>
-  <p class="sm muted">iPhone: bấm "Tải file lịch", rồi chọn "Thêm tất cả" (Add All). Android: mở file vừa tải, chọn ứng dụng Lịch. Google Lịch chỉ dùng mức nhắc mặc định của Google; thông tin lịch hẹn sẽ gửi sang Google khi bạn chọn cách này.</p></div></div>`;}
+  <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">${IS_ART?'':`<button class="btn pri" data-calics="${esc(a.id)}">Tải file lịch (iPhone, Android)</button>`}<a class="btn ${IS_ART?'pri':''}" href="${esc(apGCal(a,m))}" target="_blank" rel="noopener">Mở bằng Google Lịch</a></div>
+  <p class="sm muted">${IS_ART?'Trong ứng dụng Claude chỉ thêm được qua Google Lịch (cần tài khoản Google). Google Lịch dùng mức nhắc mặc định của Google, bạn chỉnh thêm 3 mốc nhắc trong lịch. Thông tin lịch hẹn sẽ gửi sang Google khi bạn chọn cách này.':'iPhone: bấm "Tải file lịch", rồi chọn "Thêm tất cả" (Add All). Android: mở file vừa tải, chọn ứng dụng Lịch. Google Lịch chỉ dùng mức nhắc mặc định của Google; thông tin lịch hẹn sẽ gửi sang Google khi bạn chọn cách này.'}</p></div></div>`;}
 function dlCal(id){const a=S.appts.find(x=>x.id===id);if(!a)return;const m=S.members.find(x=>x.id===a.memberId)||cur();
   const name='tai-kham-'+String(a.date).split('-').reverse().slice(0,2).join('-')+'.ics';
   const blob=new Blob([apICS(a,m)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
@@ -954,10 +955,14 @@ function sosImage(){const m=cur();if(!m)return;const D=sosData(m),W=1080,P=64,F=
   c.fillStyle='#fff';c.font='800 44px '+F;c.fillText('THÔNG TIN Y TẾ KHẨN CẤP',P,72);c.fillRect(W-P-60,28,60,60);c.fillStyle='#b42318';c.fillRect(W-P-38,38,16,40);c.fillRect(W-P-50,50,40,16);
   lines.forEach(([t,f,col,x,yy])=>{c.font=f;c.fillStyle=col;c.fillText(t,x,yy);});
   const url=cv.toDataURL('image/png');
-  $('#sosout').innerHTML=`<p class="sm" style="margin:12px 0 6px"><b>Nhấn giữ ảnh rồi chọn "Lưu vào Ảnh"</b> (hoặc "Tải ảnh xuống"). Có thể đặt ảnh này làm hình nền màn hình khoá để người khác thấy khi cần.</p><img src="${url}" alt="Ảnh thông tin y tế khẩn cấp" class="sosimg"><a class="btn" style="margin-top:8px" href="${url}" download="thong-tin-khan-cap-${esc(nick(m))}.png">Tải ảnh xuống</a>`;
+  $('#sosout').innerHTML=`<p class="sm" style="margin:12px 0 6px"><b>Nhấn giữ ảnh rồi chọn "Lưu vào Ảnh"</b> (hoặc "Tải ảnh xuống"). Có thể đặt ảnh này làm hình nền màn hình khoá để người khác thấy khi cần.</p><img src="${url}" alt="Ảnh thông tin y tế khẩn cấp" class="sosimg">${IS_ART?'<button type="button" class="btn" style="margin-top:8px" data-sossave="1">Tải ảnh xuống</button>':`<a class="btn" style="margin-top:8px" href="${url}" download="thong-tin-khan-cap-${esc(nick(m))}.png">Tải ảnh xuống</a>`}`;
+  sosImage.cv=cv;sosImage.fn='thong-tin-khan-cap-'+nick(m)+'.png';
   $('#sosout').scrollIntoView({behavior:'smooth',block:'start'});}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-cal],[data-calics],[data-sos],[data-sosimg]');if(!t)return;e.preventDefault();e.stopPropagation();
-  if(t.dataset.cal)openCal(t.dataset.cal);else if(t.dataset.calics)dlCal(t.dataset.calics);else if(t.dataset.sos)openSOS();else if(t.dataset.sosimg)sosImage();},true);
+async function sosSave(){const cv=sosImage.cv;if(!cv)return;let dl=null;try{dl=await window.claude.use('downloads');}catch(e){}
+  if(!dl){toast('Nhấn giữ ảnh rồi chọn "Lưu vào Ảnh".',5000);return;}
+  cv.toBlob(async b=>{try{await dl.save({filename:sosImage.fn,data:b});}catch(e){const c=e&&e.code;toast(c==='declined'?'Chưa lưu ảnh.':c==='rate_limited'?'Bạn chờ một chút rồi bấm lại.':'Chưa lưu được. Nhấn giữ ảnh rồi chọn "Lưu vào Ảnh".',5000);}},'image/png');}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cal],[data-calics],[data-sos],[data-sosimg],[data-sossave]');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.dataset.cal)openCal(t.dataset.cal);else if(t.dataset.calics)dlCal(t.dataset.calics);else if(t.dataset.sos)openSOS();else if(t.dataset.sosimg)sosImage();else if(t.dataset.sossave)sosSave();},true);
 /* ---------- Tóm tắt lần khám (kiểu kể chuyện) ----------
    Nguyên tắc: chỉ MÔ TẢ những gì phiếu ghi và SO với lần đo trước của chính người đó.
    Không chẩn đoán, không nói tốt/xấu, không tự đưa lời khuyên điều trị. Lời dặn là của bác sĩ. */
