@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sổ xét nghiệm</title>
 <meta name="description" content="Sổ lưu và tra cứu nhanh kết quả xét nghiệm định kỳ của gia đình: nạp phiếu, tự đọc chỉ số, vẽ biểu đồ qua các lần khám. Dữ liệu nằm trên máy của bạn.">
-<meta name="theme-color" content="#0b5563">
+<meta name="theme-color" content="#6AADD6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,8 +21,8 @@
    COLOUR and TYPE: deep teal band, white paper, coral for high, blue for low, amber for qualitative; system font (no network).
    LAYOUT: phone first; header band with person + one big "Nạp phiếu" button, tabs, one column; two columns above 900px. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6f6,#0d1416);--paper:light-dark(#fff,#152024);--ink:light-dark(#13212a,#e6eef0);--muted:light-dark(#5b6a72,#97a8af);
---line:light-dark(#e2e7e9,#25333a);--brand:light-dark(#0b5563,#45b6c6);--band:light-dark(#0b5563,#0a2c33);--brand2:light-dark(#e2eff1,#16313a);
+--bg:light-dark(#F7EFE1,#0d1416);--paper:light-dark(#FFFCF5,#152024);--ink:light-dark(#2B2219,#e6eef0);--muted:light-dark(#6E6354,#97a8af);
+--line:light-dark(#E8DCC6,#25333a);--brand:light-dark(#22679A,#7DBFE6);--band:light-dark(#6AADD6,#163A57);--brand2:light-dark(#EFE5D2,#16313a);
 --hi:light-dark(#c2410c,#ff8d5e);--hib:light-dark(#fdede5,#3b1f14);--lo:light-dark(#1d5fd1,#7ea9ff);--lob:light-dark(#e8effc,#16233e);
 --abn:light-dark(#9a5b00,#f2b65a);--abnb:light-dark(#fff3da,#3a2c12);--ok:light-dark(#2f7d4f,#6fcf97);--refb:light-dark(#e3f1ec,#173029)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -385,10 +385,10 @@ input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.2
 .dlg .col{display:flex;flex-direction:column;gap:8px}.dlg .col .btn{width:100%}
 .info{background:var(--card2,#eef5f6);border:1px solid var(--line,#dde3e6);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:15.5px;line-height:1.45}
 .info>summary{color:var(--brand,#0b5563);cursor:pointer;display:flex;gap:8px;align-items:baseline;min-width:0}
-.info>summary b{flex:none}.info .i-s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute,#4c5c64);font-size:14.5px}
+.info>summary b{flex:none}.info .i-s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:14.5px}
 .info[open] .i-s{display:none}
-.info p{margin:6px 0 0}.info .i-d{font-weight:500}.info .i-r{color:var(--mute,#4c5c64)}.info .i-r.on{color:inherit;font-weight:600}
-.info .hi{color:var(--hi)}.info .lo{color:var(--lo)}.info .i-n{font-style:italic;color:var(--mute,#4c5c64)}.info .i-x{font-size:13px;color:var(--mute,#4c5c64)}
+.info p{margin:6px 0 0}.info .i-d{font-weight:500}.info .i-r{color:var(--muted)}.info .i-r.on{color:inherit;font-weight:600}
+.info .hi{color:var(--hi)}.info .lo{color:var(--lo)}.info .i-n{font-style:italic;color:var(--muted)}.info .i-x{font-size:13px;color:var(--muted)}
 .lk{border-bottom:1px solid var(--line,#dde3e6);padding:8px 0}.lk .info{margin:4px 0 0;background:transparent;border:0;padding:0}.lk .info>summary{font-weight:600;font-size:14.5px}
 .chip.look{border-style:dashed}
 .critb{border:2px solid #b91c1c;background:#fef2f2;color:#7f1d1d;border-radius:14px;padding:10px 12px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px}
@@ -399,13 +399,39 @@ input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.2
 .vadv{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px}.vadv .vh{color:#8a5a12}.vadv ul{margin:4px 0 0;padding-left:20px}.vadv li{margin:3px 0}
 .f.adv textarea{background:#fffdf5}
 @media(prefers-color-scheme:dark){.vadv{background:#2e2410;border-color:#5c4a1e}.vadv .vh{color:#f0c674}.f.adv textarea{background:inherit}}
+/* tóm tắt lần khám */
+.story .slead{margin:2px 0 2px;font-size:16px}.story .sline{margin:2px 0 6px;font-size:14.5px;color:var(--ink)}
+.story .sh2{margin-top:10px}.vrow.sr small.vcmp,.vrow small.vcmp{grid-column:1/-1;text-align:left;white-space:normal;margin-top:-4px}
+.tg{font-style:normal;font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px;color:var(--muted);white-space:nowrap;vertical-align:1px}
+.tg.tg-new{border-color:#d9a441;color:#8a5a12;background:#fff8e6}
+.critb.sm1{margin:4px 0 8px}.critb.sm1 div{margin:2px 0}
+.story details{margin:8px 0}.story summary{cursor:pointer;color:var(--brand);font-size:14.5px}.smean ul{margin:6px 0 0;padding-left:20px}.smean li{margin:5px 0;font-size:14.5px}.smean p{margin:6px 0}
+.story .vadv{margin-top:10px}
+.snext{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--brand2);color:var(--ink);text-decoration:none}.snext span{color:var(--muted);font-size:14px}.snext small{grid-column:1/-1;color:var(--muted)}
+.sfoot{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.istory{margin:8px 0 0;font-size:14.5px}.istory p{margin:4px 0}.ijump{background:#fff3cd;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px}
+@media(prefers-color-scheme:dark){.tg.tg-new{background:#2e2410;color:#f0c674;border-color:#5c4a1e}.snext{background:#1e2a2a}.ijump{background:#2e2410;border-color:#5c4a1e}}
+:root[data-sxn=kem]{color-scheme:light}:root[data-sxn=toi]{color-scheme:dark}
+.thbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:0;cursor:pointer}.thbtn svg{width:20px;height:20px}
+/* Nền trời xanh (08/12): đầu trang xanh da trời, chữ xanh đậm */
+:root{--band2:light-dark(#A3CBE1,#1D4669);--bandink:light-dark(#0E2F44,#fff);--bandmute:light-dark(rgba(14,47,68,.74),rgba(255,255,255,.8));--bandsoft:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.12));--bandline:light-dark(rgba(14,47,68,.22),rgba(255,255,255,.25))}
+header{background:linear-gradient(180deg,var(--band),var(--band2));color:var(--bandink)}
+.who,.thbtn{background:var(--bandsoft);border-color:var(--bandline);color:var(--bandink)}
+nav a,nav a:not(.on){color:var(--bandmute)}nav a.on{color:var(--bandink);border-bottom-color:var(--bandink)}
+.rotag{background:var(--bandsoft)}.cta{color:var(--brand)}
+.dsumw>summary,.t3 thead th,table.tl thead th{background:var(--band);color:var(--bandink)}.t3 thead th span{color:var(--bandmute)}
+.shhelp>summary{color:var(--brand)}
+.t3 thead th.lt,table.tl thead th.lt{color:light-dark(#0E2F44,#ffd66b);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.cta{color:#22679A}
 </style>
+<script>try{var t=localStorage.getItem('sxn_theme')||'kem';if(t!=='auto')document.documentElement.setAttribute('data-sxn',t)}catch(e){document.documentElement.setAttribute('data-sxn','kem')}</script>
 </head>
 <body>
 <header>
   <div class="hrow">
     <div class="brand">Sổ xét nghiệm <small>Tra cứu nhanh kết quả xét nghiệm</small></div>
     <select class="who" id="who" aria-label="Người được theo dõi"></select>
+    <button class="thbtn" id="thbtn" type="button" aria-label="Đổi giao diện: Kem, Tối, Theo điện thoại" title="Giao diện"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
   </div>
   <button class="cta own" id="cta" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Nạp phiếu kết quả mới</button>
   <nav id="tabs"></nav>
@@ -466,7 +492,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.20.3 (08/12/2026)';
+const APP_VERSION='2.21 (08/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -622,11 +648,9 @@ function viewVisits(el,m){
   (vs.length?vs.map((v,k)=>{const ab=abnormalOf(v,m.sex),fs=v.files||[],n=Object.keys(v.results||{}).length,im=att[v.id]||[];
     return `<div class="card vc tn tn-sage${k===0?' vfirst':''}"><div class="vtop"><div class="vd">${esc(fmtDate(v.date))}</div><div class="row own" style="flex-wrap:nowrap"><button class="btn" data-edit="${esc(v.id)}">Sửa</button><button class="btn danger" data-del="${esc(v.id)}" aria-label="Xóa lần khám">Xóa</button></div></div>
     ${v.doctor?`<div class="vdoc">${esc(drName(v.doctor))}</div>`:''}${v.place&&v.place!==cp?`<div class="muted">${esc(v.place)}</div>`:''}
-    <div class="vsec"><div class="vh">${ab.length?`Ngoài tham chiếu (${ab.length}/${n} chỉ số)`:`${n} chỉ số, đều trong tham chiếu`}</div>
-      ${ab.length?`<div class="vlist">${ab.map(a=>{const r=rangeText(a.t,m.sex,refOf(v,a.t.id));return `<button type="button" class="vrow" data-test="${esc(a.t.id)}"><span>${esc(a.t.name)}</span><b class="${a.f}">${esc(a.val)}${ARROW[a.f]}</b><small>${r?esc(r):''}</small></button>`;}).join('')}</div>`:''}</div>
+    ${storyHTML(m,v,k===0)}
     ${im.map(x=>{const ls=String(x.conclusion||'').split('\n').map(l=>l.replace(/^[\s\-–•]+/,'').trim()).filter(Boolean);return `<a class="vsec vimg" href="#hinh-anh"><div class="vh">${esc(x.modality||'Hình ảnh')}${x.date!==v.date?' · '+esc(fmtDate(x.date)):''}</div>${ls.length?ls.map(l=>`<div>${esc(l)}</div>`).join(''):'<div class="muted">Chưa ghi kết luận</div>'}</a>`;}).join('')}
     ${fs.length?`<div class="vfs">${fs.map((f,i)=>`<button type="button" class="vf" data-openfile="${esc(f.id)}" data-title="Phiếu kết quả ${esc(fmtDate(v.date))}${fs.length>1?' ('+(i+1)+')':''}">${FILE_IC}<span>${fs.length>1?'Phiếu '+(i+1):'Xem phiếu gốc'}</span></button>`).join('')}</div>`:''}
-    ${(v.advice||[]).length?`<div class="vsec vadv"><div class="vh">Bác sĩ dặn</div><ul>${v.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
     ${v.note?`<details class="vn"><summary>Ghi chú phiếu</summary><p>${esc(v.note)}</p></details>`:''}
     ${k===0&&vs.length>1?'<div class="vmore">Kéo xuống để xem các lần trước ↓</div>':''}</div>`;}).join(''):'<div class="card empty muted">Chưa có lần khám nào.</div>');
 }
@@ -833,10 +857,94 @@ function matchWarn(I){ // so tên, năm sinh trên phiếu với hồ sơ sẽ l
   return w.join(' ');
 }
 
+/* ---------- Giao diện: Kem (mặc định) · Tối · Theo điện thoại ---------- */
+const THN={kem:'Kem',toi:'Tối',auto:'Theo điện thoại'},DK_ON='(min-width: 0.001px)',DK_OFF='(max-width: 0.001px)';
+function themeNow(){try{return localStorage.getItem('sxn_theme')||'kem';}catch(e){return 'kem';}}
+function applyTheme(t){t=t||themeNow();const r=document.documentElement;if(t==='auto')r.removeAttribute('data-sxn');else r.setAttribute('data-sxn',t);
+  const want=t==='auto'?'(prefers-color-scheme: dark)':t==='toi'?DK_ON:DK_OFF;
+  const walk=rs=>{for(const x of rs){if(x.media&&x.cssRules){const m=x.media.mediaText;if(/prefers-color-scheme:\s*dark|0\.001px/.test(m)){if(m!==want)x.media.mediaText=want;}else walk(x.cssRules);}}};
+  for(const sh of document.styleSheets){try{walk(sh.cssRules);}catch(e){}}}
+function setTheme(t){try{localStorage.setItem('sxn_theme',t);}catch(e){}applyTheme(t);}
+applyTheme();addEventListener('load',()=>applyTheme());setTimeout(()=>applyTheme(),1500);
+{const b=document.getElementById('thbtn');if(b)b.addEventListener('click',()=>{const o=['kem','toi','auto'],n=o[(o.indexOf(themeNow())+1)%3];setTheme(n);toast('Giao diện: '+THN[n]+(n==='auto'?' (sáng hay tối theo cài đặt máy)':''));});}
+/* ---------- Tóm tắt lần khám (kiểu kể chuyện) ----------
+   Nguyên tắc: chỉ MÔ TẢ những gì phiếu ghi và SO với lần đo trước của chính người đó.
+   Không chẩn đoán, không nói tốt/xấu, không tự đưa lời khuyên điều trị. Lời dặn là của bác sĩ. */
+function prevOf(mid,id,date,exclId){let p=null;for(const v of visitsOf(mid)){if(v.id===exclId||!(v.date<date))continue;if(hasVal(v,id))p=v;}return p;}
+// hai lần đo có cùng thang đo không (khác phòng xét nghiệm, khác đơn vị → không so số)
+function sameScale(t,sex,r1,r2){const a=rangeFor(t,sex,r1),b=rangeFor(t,sex,r2);const x=a.hi!=null?a.hi:a.lo,y=b.hi!=null?b.hi:b.lo;if(!x||!y)return true;const k=x/y;return k<3&&k>1/3;}
+function cmpOf(m,id,val,ref,date,exclId){ // lần đo trước của chỉ số này
+  const t=testById(id),p=prevOf(m.id,id,date,exclId);if(!t||!p)return null;
+  const pr=refOf(p,id);return{v:p,val:p.results[id],date:p.date,f:flagOf(t,p.results[id],m.sex,pr),num:t.type==='num'&&sameScale(t,m.sex,ref,pr)};
+}
+const isDrug=t=>t&&t.group==='Nồng độ thuốc';
+const isKid=(m,d)=>!!(m&&m.dob&&(tms(d||todayISO())-tms(m.dob))/DAY<18*365.25);
+function storyOf(m,v){
+  const res=v.results||{},ids=sortedTests().map(t=>t.id).filter(id=>hasVal(v,id)),latestCrit=new Set(critItems(m).filter(x=>x.date===v.date).map(x=>x.t.id));
+  const ab=[],back=[],drugs=[],crit=[];let cmpN=0;
+  for(const id of ids){const t=testById(id),ref=refOf(v,id),f=flagOf(t,res[id],m.sex,ref),p=cmpOf(m,id,res[id],ref,v.date,v.id);if(p)cmpN++;
+    const c=critOf(t,res[id]);if(c){const later=!latestCrit.has(id)?visitsOf(m.id).filter(x=>x.date>v.date&&hasVal(x,id)).slice(-1)[0]:null;crit.push({t,val:res[id],c,later});}
+    if(f)ab.push({t,f,val:res[id],ref,p,c,kind:!p?'first':p.f?'still':'new'});
+    else if(p&&p.f)back.push({t,val:res[id],ref,p});
+    else if(isDrug(t))drugs.push({t,val:res[id],p});}
+  const rk={new:0,still:1,first:2};ab.sort((a,b)=>(b.c?1:0)-(a.c?1:0)||rk[a.kind]-rk[b.kind]);
+  return{n:ids.length,ids,ab,back,drugs,crit,cmpN,urgent:crit.filter(x=>!x.later)};
+}
+const pvTxt=p=>p?`lần trước ${esc(p.val)}${ARROW[p.f]} · ${esc(fmtD2(p.date))}`:'';
+function storyRow(m,a){
+  const W={H:'cao',L:'thấp',A:'bất thường'};
+  const tag=a.kind==='new'?`<i class="tg tg-new">mới ${W[a.f]}</i>`:a.kind==='still'?`<i class="tg">${a.p.f===a.f?'vẫn '+W[a.f]:'lần trước '+W[a.p.f]}</i>`:'';
+  const sub=a.kind==='first'?'Lần đầu có chỉ số này':a.p?pvTxt(a.p)+(a.p.num?'':' (khác phòng xét nghiệm, không so số)'):'';
+  return `<button type="button" class="vrow sr" data-test="${esc(a.t.id)}"><span>${esc(a.t.name)} ${tag}</span><b class="${a.f}">${esc(a.val)}${ARROW[a.f]}</b><small>${esc(rangeText(a.t,m.sex,a.ref))}</small>${sub||isDrug(a.t)?`<small class="vcmp">${sub}${isDrug(a.t)?(sub?' · ':'')+'mức mục tiêu do bác sĩ đặt riêng':''}</small>`:''}</button>`;
+}
+function storyHTML(m,v,isLatest){
+  const s=storyOf(m,v),na=isLatest?nextAp(m.id):null,adv=v.advice||[];
+  if(!s.n&&!adv.length&&!na)return'';
+  let h='';
+  // 1. giá trị ở mức thường cần báo bác sĩ sớm
+  if(s.urgent.length)h+=`<div class="critb sm1" role="alert"><b>⚠ Nên báo bác sĩ sớm</b><div>${s.urgent.map(x=>`${esc(shortName(x.t))} ${esc(x.val)} (${CRITW[x.c]})`).join(', ')}.</div><small>Mức này thường cần bác sĩ xem sớm. Nếu bác sĩ đã biết và dặn riêng thì làm theo bác sĩ.</small></div>`;
+  const old=s.crit.filter(x=>x.later);
+  if(old.length)h+=`<p class="sline">Lúc đó ${old.map(x=>`${esc(shortName(x.t))} ${esc(x.val)}  ở mức ${CRITW[x.c]}`).join(', ')} (mức thường cần báo bác sĩ sớm). Lần đo sau: ${old.map(x=>`${esc(shortName(x.t))} ${esc(x.later.results[x.t.id])} (${esc(fmtD2(x.later.date))})`).join(', ')}.</p>`;
+  // 2. tóm tắt chung + so với lần trước
+  if(s.n){
+    h+=`<p class="slead">${s.ab.length?`<b>${s.ab.length}</b> trong ${s.n} chỉ số ngoài khoảng tham chiếu.`:`Cả ${s.n} chỉ số đều trong khoảng tham chiếu.`}</p>`;
+    if(s.cmpN){const nw=s.ab.filter(a=>a.kind==='new').length,st=s.ab.filter(a=>a.kind==='still').length,bk=s.back.length;
+      const parts=[nw?`${nw} mới ra ngoài tham chiếu`:'',st?`${st} vẫn ngoài tham chiếu`:'',bk?`${bk} đã trở lại trong tham chiếu`:''].filter(Boolean);
+      h+=`<p class="sline">So với lần đo trước: ${parts.length?parts.join(' · '):'không có chỉ số nào thay đổi so với tham chiếu'}.</p>`;}
+    else h+=`<p class="sline muted">Chưa có lần đo trước để so sánh.</p>`;
+    if(s.ab.length)h+=`<div class="vlist">${s.ab.map(a=>storyRow(m,a)).join('')}</div>`;
+    if(s.back.length)h+=`<div class="vh sh2">Đã trở lại trong tham chiếu</div><div class="vlist">${s.back.map(a=>`<button type="button" class="vrow sr" data-test="${esc(a.t.id)}"><span>${esc(a.t.name)}</span><b>${esc(a.val)}</b><small>${esc(rangeText(a.t,m.sex,a.ref))}</small><small class="vcmp">${pvTxt(a.p)}</small></button>`).join('')}</div>`;
+    if(s.drugs.length)h+=`<div class="vh sh2">Nồng độ thuốc</div><div class="vlist">${s.drugs.map(a=>`<button type="button" class="vrow sr" data-test="${esc(a.t.id)}"><span>${esc(a.t.name)}</span><b>${esc(a.val)}</b><small>${esc(a.t.unit||'')}</small><small class="vcmp">${a.p?pvTxt(a.p)+' · ':''}mức mục tiêu do bác sĩ đặt riêng</small></button>`).join('')}</div>`;
+    // 3. thông tin chung về các chỉ số lệch (gập sẵn)
+    const mean=s.ab.map(a=>{const x=window.SxnInfo&&SxnInfo.get(a.t.id);if(!x)return'';const w=a.f==='L'?x[2]:x[1];if(!w)return'';return `<li><b>${esc(shortName(a.t))} ${a.f==='L'?'thấp':a.f==='H'?'cao':'bất thường'}:</b> ${esc(w.replace(/\.$/,''))}.${x[3]?` <span class="muted">${esc(x[3])}</span>`:''}</li>`;}).filter(Boolean);
+    if(mean.length)h+=`<details class="smean"><summary>Thông tin chung về các chỉ số lệch</summary><p class="sm muted">Thông tin chung, không phải chẩn đoán. Khoảng tham chiếu lấy từ người khỏe, nên lệch nhẹ đôi khi gặp cả ở người khỏe; ngược lại, trong tham chiếu chưa chắc đã đạt mức bác sĩ đặt riêng cho người bệnh. Bác sĩ điều trị đánh giá dựa trên toàn bộ bệnh sử.</p><ul>${mean.join('')}</ul></details>`;
+    h+=`<details class="sall"><summary>Xem cả ${s.n} chỉ số</summary><div class="vlist">${s.ids.map(id=>{const t=testById(id),r=refOf(v,id),f=flagOf(t,v.results[id],m.sex,r);return `<button type="button" class="vrow" data-test="${esc(id)}"><span>${esc(t.name)}</span><b class="${f}">${esc(v.results[id])}${ARROW[f]}</b><small>${esc(rangeText(t,m.sex,r)||t.unit||'')}</small></button>`;}).join('')}</div></details>`;
+  }
+  // 4. lời dặn của bác sĩ
+  if(adv.length)h+=`<div class="vadv"><div class="vh">Bác sĩ dặn</div><ul>${adv.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`;
+  // 5. việc tiếp theo
+  if(na&&na.date>=v.date)h+=`<a class="snext" href="#tai-kham"><span>Hẹn tái khám</span><b>${esc(fmtDate(na.date))}${na.time?' lúc '+esc(na.time):''}</b><small>${esc(dueText(na.date))}${na.purpose?' · '+esc(na.purpose):''}</small></a>`;
+  return `<div class="vsec story"><div class="vh">Tóm tắt lần khám</div>${h}<p class="sfoot">App tự tóm tắt từ phiếu để dễ theo dõi, không phải chẩn đoán. Kết quả cần bác sĩ điều trị đánh giá.${!s.n?'':isKid(m,v.date)?' Với trẻ em, khoảng tham chiếu in trên phiếu (hoặc app dùng khi phiếu không in) thường là của người lớn. Một số chỉ số ở trẻ khác người lớn, như creatinin thấp hơn, tỉ lệ lympho cao hơn; bác sĩ nhi đánh giá theo tuổi.':s.ids.some(id=>{const t=testById(id);return t.type==='num'&&!refOf(v,id);})?' Chỉ số nào phiếu không in khoảng tham chiếu thì app so với khoảng thường dùng cho người lớn; trẻ em và phụ nữ mang thai có thể khác.':''}</p></div>`;
+}
+// Ở màn soát phiếu: so với lần đo trước, và báo số khác nhiều để kiểm lại app đọc đúng chưa
+function impStoryHTML(I){
+  const m=S.members.find(x=>x.id===I.memberSel);if(!m||!I.date)return'<div id="istory"></div>';
+  const nw=[],bk=[],jump=[];
+  for(const r of I.rows){if(!r.on||!r.tid||r.tid==='__new'||r.value==null||String(r.value).trim()==='')continue;const t=testById(r.tid);if(!t)continue;
+    const p=cmpOf(m,r.tid,r.value,r.ref,I.date,I.editId);if(!p)continue;const f=flagOf(t,r.value,m.sex,r.ref);
+    if(f&&!p.f)nw.push(shortName(t));else if(!f&&p.f)bk.push(shortName(t));
+    const a=parseNum(r.value),b=parseNum(p.val);if(p.num&&a!=null&&b!=null&&a>0&&b>0){const k=a/b;if(k>=5||k<=0.2)jump.push(`${shortName(t)} ${r.value} (lần trước ${p.val} · ${fmtD2(p.date)})`);}}
+  if(!nw.length&&!bk.length&&!jump.length)return'<div id="istory"></div>';
+  return `<div id="istory" class="istory">${jump.length?`<p class="ijump"><b>Khác nhiều so với lần trước, xem lại số đọc từ phiếu đã đúng chưa:</b> ${esc(jump.join('; '))}.</p>`:''}${nw.length||bk.length?`<p><b>So với lần đo trước:</b> ${nw.length?'mới ra ngoài tham chiếu: '+esc(nw.join(', ')):''}${nw.length&&bk.length?' · ':''}${bk.length?'đã trở lại trong tham chiếu: '+esc(bk.join(', ')):''}.</p>`:''}</div>`;
+}
+function updImpStory(){const I=S.imp;if(!I)return;const el=document.getElementById('istory');if(el)el.outerHTML=impStoryHTML(I);
+  const c=document.getElementById('icnt');if(c){const sex=I.memberSel==='__new'?(I.newMember&&I.newMember.sex)||'M':((S.members.find(m=>m.id===I.memberSel)||{}).sex||'M');const on=I.rows.filter(r=>r.on&&r.tid);c.textContent=`${on.length} chỉ số · ${on.filter(r=>r.tid!=='__new'&&flagOf(testById(r.tid),r.value,sex,r.ref)).length} ngoài tham chiếu`;}}
+
 // "Chỉ số này là gì": thông tin cơ bản (info.js); dòng ứng với kết quả mới nhất (cao/thấp) được tô đậm
 function infoHTML(t,f,open){
   const a=window.SxnInfo&&SxnInfo.get(t.id);if(!a)return'';
   const [d,hi,lo,nt]=a;
+  if(kidBmi(t))return `<details class="info"${open?' open':''}><summary><b>Chỉ số này là gì?</b><span class="i-s">Chỉ số khối cơ thể; ở trẻ em so theo tuổi và giới.</span></summary><p class="i-d">Chỉ số khối cơ thể = cân nặng (kg) / chiều cao² (m).</p><p class="i-r">Ở trẻ dưới 18 tuổi, BMI bình thường thay đổi theo tuổi và giới, nên không dùng ngưỡng 18,5 – 23 của người lớn. Bác sĩ nhi so với biểu đồ tăng trưởng theo tuổi để đánh giá trẻ gầy hay thừa cân. Vì vậy app không tô màu cao, thấp và không vẽ vùng tham chiếu cho BMI của trẻ.</p><p class="i-x">Thông tin chung để tham khảo. Kết quả của bạn cần bác sĩ điều trị đánh giá.</p></details>`;
   return `<details class="info"${open?' open':''}><summary><b>Chỉ số này là gì?</b><span class="i-s">${esc(d)}</span></summary><p class="i-d">${esc(d)}</p>
     ${hi?`<p class="i-r ${f==='H'||f==='A'?'on':''}"><b class="hi">↑ Cao:</b> ${esc(hi)}</p>`:''}${lo?`<p class="i-r ${f==='L'?'on':''}"><b class="lo">↓ Thấp:</b> ${esc(lo)}</p>`:''}
     ${nt?`<p class="i-n">${esc(nt)}</p>`:''}<p class="i-x">Thông tin chung để tham khảo. Kết quả của bạn cần bác sĩ điều trị đánh giá.</p></details>`;
@@ -902,7 +1010,7 @@ function niceTicks(min,max,n){const span=(max-min)||1,s0=span/n,mag=Math.pow(10,
 function chartSVG(t,pts,sex,lref,W,H,evs){
   if(!W||!H)return'';
   const small=W<520,pl=small?38:48,pr=16,pt=(evs&&evs.length)?30:22,pb=30;
-  const ts=pts.map(p=>tms(p.date)),vals=pts.map(p=>p.v),r=rangeFor(t,sex,lref);
+  const ts=pts.map(p=>tms(p.date)),vals=pts.map(p=>p.v),r=kidBmi(t)?{lo:null,hi:null}:rangeFor(t,sex,lref);
   let mn=Math.min(...vals),mx=Math.max(...vals);for(const b of [r.lo,r.hi])if(b!=null){mn=Math.min(mn,b);mx=Math.max(mx,b);}
   if(mn===mx){mn-=Math.abs(mn)*0.1||1;mx+=Math.abs(mx)*0.1||1;}
   const pad=(mx-mn)*0.14;mn-=pad;mx+=pad;if(mn<0&&Math.min(...vals)>=0)mn=0;
@@ -1180,7 +1288,8 @@ function renderImport(){
       <label class="f" style="grid-column:1/-1">Ghi chú (chẩn đoán, mã phiếu…)<textarea id="i_note">${esc(I.note||'')}</textarea></label></div>
       ${I.appt?`<div class="apbox"><label class="ck"><input type="checkbox" id="i_apon" ${I.appt.on?'checked':''}> <b>Thêm vào lịch tái khám</b></label><div class="grid2"><label class="f">Ngày hẹn<input id="i_apdate" type="date" value="${esc(I.appt.date||'')}"></label><label class="f">Nội dung<input id="i_appur" value="${esc(I.appt.purpose||'')}"></label></div></div>`:''}
       ${dup?`<p class="note" style="margin-bottom:0">Đã có lần khám ngày ${esc(fmtDate(I.date))}. Khi lưu, các chỉ số này sẽ được gộp vào lần khám đó.</p>`:''}</div>
-    <div class="row" style="justify-content:space-between"><h3 style="margin:0">${nOn} chỉ số · ${flags} ngoài tham chiếu${I.editId?'':` <span class="muted sm">(phiếu đánh dấu *: ${stars})</span>`}</h3><button class="btn" data-act="addrow">+ Thêm dòng</button></div>
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0"><span id="icnt">${nOn} chỉ số · ${flags} ngoài tham chiếu</span>${I.editId?'':` <span class="muted sm">(phiếu đánh dấu *: ${stars})</span>`}</h3><button class="btn" data-act="addrow">+ Thêm dòng</button></div>
+    ${impStoryHTML(I)}
     ${I.mode==='ocr'?`<p class="note" style="margin:8px 0 0">Đọc từ ảnh chụp: hãy so từng số với phiếu, nhất là các dòng tô vàng. Ảnh nhỏ dưới mỗi dòng là đoạn phiếu app đã đọc.</p>`:''}
     <p class="sm muted" style="margin:4px 0 0">Kiểm lại số nào tô vàng (app chưa chắc). Bỏ chọn dòng không muốn lưu.</p>
     <div id="rows">${I.rows.map((r,i)=>{const t=r.tid&&r.tid!=='__new'?testById(r.tid):null;const f=t?flagOf(t,r.value,sex,r.ref):'';
@@ -1447,7 +1556,7 @@ document.addEventListener('change',e=>{
   if(t.id==='frestore'){const f=t.files[0];if(f)doRestore(f);t.value='';return;}
   if(t.id==='i_mem'||t.id==='i_nsex'){syncImpFields();renderImport();return;}
   const rv=t.closest('.rv');
-  if(rv&&S.imp){const r=S.imp.rows[+rv.dataset.i],k=t.dataset.k;if(k==='on'){r.on=t.checked;rv.classList.toggle('off',!t.checked);}else if(k==='tid'){r.tid=t.value;r.conv=null;r.src='';if(r.raw!=null){r.value=decComma(r.raw);r.ref=decComma(r.rawRef||'');}syncImpFields();renderImport();}
+  if(rv&&S.imp){const r=S.imp.rows[+rv.dataset.i],k=t.dataset.k;if(k==='on'){r.on=t.checked;rv.classList.toggle('off',!t.checked);updImpStory();}else if(k==='tid'){r.tid=t.value;r.conv=null;r.src='';if(r.raw!=null){r.value=decComma(r.raw);r.ref=decComma(r.rawRef||'');}syncImpFields();renderImport();}
     else if(k==='src'){const nr=SxnUnits.reconvert(Object.assign({},r,{testId:r.tid,value:r.raw!=null?r.raw:String(r.value).replace(/(\d),(\d)/g,'$1.$2'),ref:r.raw!=null?r.rawRef:String(r.ref||'').replace(/(\d),(\d)/g,'$1.$2'),raw:null}),t.value);
       Object.assign(r,{value:decComma(nr.value),ref:decComma(nr.ref||''),raw:nr.raw,rawRef:nr.rawRef,src:nr.src,conv:nr.conv});syncImpFields();renderImport();}}
 });
@@ -1455,7 +1564,7 @@ document.addEventListener('input',e=>{
   const t=e.target,rv=t.closest('.rv');
   if(rv&&S.imp&&(t.dataset.k==='value'||t.dataset.k==='ref')){const r=S.imp.rows[+rv.dataset.i];r[t.dataset.k]=t.value;if(t.dataset.k==='value'&&r.conv){r.conv=null;r.raw=null;r.src='';}
     const I=S.imp,sex=I.memberSel==='__new'?(I.newMember||{}).sex||'M':((S.members.find(m=>m.id===I.memberSel)||{}).sex||'M');
-    const tt=r.tid&&r.tid!=='__new'?testById(r.tid):null;const vi=rv.querySelector('.v');vi.className='v '+(tt?flagOf(tt,r.value,sex,r.ref):'');}
+    const tt=r.tid&&r.tid!=='__new'?testById(r.tid):null;const vi=rv.querySelector('.v');vi.className='v '+(tt?flagOf(tt,r.value,sex,r.ref):'');updImpStory();}
 });
 document.addEventListener('keydown',e=>{
   if(S.detail&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){if(e.key==='Escape')closeOv();else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const nav=detailNav(cur()),i=nav.indexOf(S.detail);S.detail=nav[(i+(e.key==='ArrowRight'?1:-1)+nav.length)%nav.length];renderDetail();}}
