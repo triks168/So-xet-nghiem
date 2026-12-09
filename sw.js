@@ -1,5 +1,5 @@
 /* Sổ xét nghiệm — service worker: chạy offline + nhận file chia sẻ (Android) */
-const VERSION = 'sxn-2026-12-08-6';
+const VERSION = 'sxn-2026-12-09-1';
 const SHELL = ['./', 'index.html', 'catalog.js', 'info.js', 'units.js', 'reader.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'lib/pdf/pdf.min.js', 'lib/pdf/pdf.worker.min.js'];
 const LIB = 'sxn-lib-1'; // thư viện lớn (bộ nhận chữ), lưu khi dùng lần đầu
 

@@ -383,7 +383,7 @@ main:has(.pov){padding-bottom:8px}
 input.need{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.25)}
 .wipeall{margin-top:16px;border-top:1px solid var(--line,#dde3e6);padding-top:12px}.wipeall>summary{cursor:pointer;color:var(--mute,#5b6b73);font-size:15px}
 .dlg .col{display:flex;flex-direction:column;gap:8px}.dlg .col .btn{width:100%}
-.info{background:var(--card2,#eef5f6);border:1px solid var(--line,#dde3e6);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:15.5px;line-height:1.45}
+.info{background:var(--brand2);color:var(--ink);border:1px solid var(--line,#dde3e6);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:15.5px;line-height:1.45}
 .info>summary{color:var(--brand,#0b5563);cursor:pointer;display:flex;gap:8px;align-items:baseline;min-width:0}
 .info>summary b{flex:none}.info .i-s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:14.5px}
 .info[open] .i-s{display:none}
@@ -507,7 +507,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.23.1 (08/12/2026)';
+const APP_VERSION='2.23.2 (09/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
