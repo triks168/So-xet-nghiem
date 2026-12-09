@@ -438,6 +438,10 @@ nav a,nav a:not(.on){color:var(--bandmute)}nav a.on{color:var(--bandink);border-
 .sheet{max-height:94vh;max-height:calc(100dvh - env(safe-area-inset-top) - 10px);padding-bottom:calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media(min-width:760px){.sheet{max-height:90vh;max-height:calc(100dvh - env(safe-area-inset-top) - 40px)}}
 .shead{top:-12px}.shead .btn.x{flex:none}
+/* giao diện tối: chữ trên nền xanh trời nhạt phải đậm màu (09/12) */
+.btn.pri,.chip.on,.toast{color:light-dark(#fff,#0E2F44)}
+/* che vùng giờ, pin của iPhone khi cuộn trang (app cài, thanh trạng thái trong suốt) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--band);z-index:39;pointer-events:none}
 </style>
 <script>try{var t=localStorage.getItem('sxn_theme')||'kem';if(t!=='auto')document.documentElement.setAttribute('data-sxn',t)}catch(e){document.documentElement.setAttribute('data-sxn','kem')}</script>
 </head>
@@ -507,7 +511,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.23.2 (09/12/2026)';
+const APP_VERSION='2.23.3 (09/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -1721,7 +1725,7 @@ function viewSettings(el){
     <label class="row sm" style="margin:6px 0"><input type="checkbox" id="bkfiles" style="width:22px;min-height:0" ${nF?'checked':''}> Kèm ảnh/PDF phiếu gốc (file sẽ lớn hơn)</label>
     <div class="row"><button class="btn pri" data-act="export">Tải file sao lưu</button><button class="btn" data-act="restore">Khôi phục từ file sao lưu</button></div>
     <p class="sm muted">Khôi phục sẽ gộp vào dữ liệu hiện có (lần khám trùng mã được thay bằng bản trong file). Dùng cách này để chuyển sang điện thoại mới hoặc cho người nhà cùng xem.</p></div>
-  <div class="card"><h3>Riêng tư và an toàn</h3><p class="sm">Không cần tài khoản, không thu thập thông tin cá nhân. Phiếu được đọc ngay trên máy; hồ sơ, kết quả và ảnh phiếu chỉ lưu trong điện thoại này, không gửi lên máy chủ nào. App không có quảng cáo. File sao lưu chỉ ra khỏi máy khi chính bạn gửi đi; nên tải file sao lưu định kỳ vì dữ liệu chỉ có trên máy này. ${persisted===true?'<span class="ok">Trình duyệt đã đồng ý giữ dữ liệu lâu dài.</span>':`<button class="btn" data-act="persist" style="min-height:34px">Xin giữ dữ liệu lâu dài</button>`}</p>
+  <div class="card"><h3>Riêng tư và an toàn</h3><p class="sm">Không cần tài khoản, không thu thập thông tin cá nhân. Phiếu được đọc ngay trên máy; hồ sơ, kết quả và ảnh phiếu chỉ lưu trong điện thoại này, không gửi lên máy chủ nào. App không có quảng cáo. File sao lưu chỉ ra khỏi máy khi chính bạn gửi đi; nên tải file sao lưu định kỳ vì dữ liệu chỉ có trên máy này. ${persisted===true?'':`<button class="btn" data-act="persist" style="min-height:34px">Xin giữ dữ liệu lâu dài</button>`}</p>
     <p class="sm muted">App chỉ giúp ghi chép và tra cứu; đánh giá kết quả là việc của bác sĩ. Khoảng tham chiếu lấy theo phiếu khi có; phiếu thường ghi khoảng của người lớn.</p></div>
   <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, đơn thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
     <p class="sm muted" style="margin-top:10px">Muốn xóa hẳn hồ sơ này: vào tab Hồ sơ, bấm Sửa, kéo xuống bấm Xóa hồ sơ này.</p>`:'<p class="sm muted">Chưa có hồ sơ nào.</p>'}
