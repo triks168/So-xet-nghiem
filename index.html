@@ -442,6 +442,12 @@ nav a,nav a:not(.on){color:var(--bandmute)}nav a.on{color:var(--bandink);border-
 .btn.pri,.chip.on,.toast{color:light-dark(#fff,#0E2F44)}
 /* che vùng giờ, pin của iPhone khi cuộn trang (app cài, thanh trạng thái trong suốt) */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--band);z-index:39;pointer-events:none}
+/* bảng tóm lược cho bác sĩ vừa màn hình hẹp (09/12) */
+.dsec{overflow-x:auto}
+table.dt td.H,table.dt td.L,table.dt td.A{white-space:nowrap}
+@media(max-width:520px){table.dt{font-size:13px}table.dt th,table.dt td{padding:4px 3px}table.dt th{font-size:12px}
+table.dt td.muted{white-space:normal;font-size:11.5px;line-height:1.3}table.dt td:first-child .muted{display:block;font-size:11.5px}}
+@media(max-width:380px){table.dt{font-size:12.5px}table.dt th,table.dt td{padding:3px 2px}table.dt th{font-size:11.5px}}
 </style>
 <script>try{var t=localStorage.getItem('sxn_theme')||'kem';if(t!=='auto')document.documentElement.setAttribute('data-sxn',t)}catch(e){document.documentElement.setAttribute('data-sxn','kem')}</script>
 </head>
@@ -511,7 +517,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.23.3 (09/12/2026)';
+const APP_VERSION='2.23.4 (09/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
