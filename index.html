@@ -518,7 +518,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.23.5 (10/12/2026)';
+const APP_VERSION='2.23.6 (10/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -1368,11 +1368,11 @@ function renderImport(){
   const I=S.imp;if(!I)return;
   let body='';
   if(I.step==='pick'){
-    body=`<div class="drop"><p style="margin:0 0 6px"><b>Chọn file phiếu kết quả hoặc chụp ảnh phiếu</b></p><p class="sm muted" style="margin:0 0 12px">File PDF bệnh viện gửi (UMC Care, Zalo…) đọc chính xác nhất. Ảnh chụp: chụp thẳng, đủ sáng, cả bảng kết quả nằm trong khung; phiếu nhiều trang thì chụp từng trang.</p>
+    body=`<div class="drop"><p style="margin:0 0 6px"><b>Chọn file phiếu kết quả hoặc chụp ảnh phiếu</b></p><p class="sm muted" style="margin:0 0 12px">File PDF bệnh viện gửi (qua app bệnh viện, Zalo…) đọc chính xác nhất. Ảnh chụp: chụp thẳng, đủ sáng, cả bảng kết quả nằm trong khung; phiếu nhiều trang thì chụp từng trang.</p>
       <div class="picks"><label class="btn pri" style="cursor:pointer">Chọn file PDF / ảnh<input id="fpick" type="file" accept="application/pdf,.pdf,image/*" multiple hidden></label><label class="btn" style="cursor:pointer">Chụp ảnh phiếu<input id="fcam" type="file" accept="image/*" capture="environment" hidden></label></div>
       <div class="prev">${I.files.map((f,i)=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)?`<div class="pdf">PDF<br>${esc(f.name.slice(0,24))}</div>`:`<img src="${I.urls[i]}" alt="Ảnh phiếu ${i+1}">`).join('')}</div>
       ${I.files.length?`<button class="chip" data-act="clearpick" style="margin-top:8px">Chọn lại</button>`:''}</div>
-      <details class="shhelp"><summary>Phiếu đang nằm trong app khác (UMC Care, Zalo, email)?</summary>
+      <details class="shhelp"><summary>Phiếu đang nằm trong app khác (app bệnh viện, Zalo, email)?</summary>
         <p class="sm muted" style="margin:6px 0 8px">iPhone không cho app này hiện trong bảng Chia sẻ, nên bạn lưu phiếu vào máy trước rồi chọn ở đây.</p>
         <p style="margin:0 0 4px"><b>iPhone</b></p>
         <ol><li>Mở phiếu PDF trong app bệnh viện, Zalo hoặc email.</li><li>Bấm <b>Chia sẻ</b> (ô vuông có mũi tên lên). Trong Zalo, bấm <b>⋯</b> rồi chọn <b>Mở bằng ứng dụng khác</b>.</li><li>Kéo xuống, chọn <b>Lưu vào Tệp</b>, bấm <b>Lưu</b>.</li><li>Quay lại đây, bấm <b>Chọn file PDF / ảnh</b>, vào mục <b>Gần đây</b> để thấy phiếu vừa lưu.</li></ol>
@@ -1728,7 +1728,7 @@ function viewSettings(el){
   const st=isStandalone();
   el.innerHTML=`<div class="set" style="max-width:760px">
   <div class="card"><h3>Cài app lên màn hình chính</h3>${st?'<p class="ok">App đang chạy như ứng dụng đã cài.</p>':installEvt?`<p>Cài để mở nhanh từ màn hình chính, chạy toàn màn hình và dùng không cần kết nối internet.</p><button class="btn pri" data-act="install">Cài app</button>`:isIOS()?`<p>Trên iPhone/iPad, mở trang này bằng <b>Safari</b>:</p><ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen), bấm <b>Thêm</b>.</li><li>Từ nay mở app bằng biểu tượng <b>Sổ xét nghiệm</b> trên màn hình chính.</li></ol>`:`<p>Trên Android, mở trang này bằng <b>Chrome</b>, bấm menu <b>⋮</b> rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</p>`}
-    <p class="sm muted">Sau khi cài trên Android, bạn có thể mở phiếu trong UMC Care, Zalo hay trình xem PDF, bấm <b>Chia sẻ</b> và chọn <b>Sổ xét nghiệm</b> để nạp thẳng vào app.</p></div>
+    <p class="sm muted">Sau khi cài trên Android, bạn có thể mở phiếu trong app bệnh viện, Zalo hay trình xem PDF, bấm <b>Chia sẻ</b> và chọn <b>Sổ xét nghiệm</b> để nạp thẳng vào app.</p></div>
   <div class="card"><h3>Sao lưu dữ liệu</h3><p>Hiện có ${S.members.length} hồ sơ, ${nV} lần khám, ${S.rx.length} đơn thuốc, ${S.appts.length} lịch hẹn, ${S.img.length} kết quả siêu âm/X-quang, ${nF} ảnh/PDF đính kèm. Lần sao lưu gần nhất: <b>${esc(lb)}</b>.</p>
     <p class="sm muted">Dữ liệu chỉ nằm trên máy này. Nếu xóa app, xóa dữ liệu trình duyệt hay đổi điện thoại thì mất, nên sau mỗi lần nạp phiếu hãy tải một file sao lưu và cất vào Zalo "Cloud của tôi", Google Drive hoặc email cho chính mình. File sao lưu chứa thông tin sức khỏe, đừng gửi cho người ngoài.</p>
     <label class="row sm" style="margin:6px 0"><input type="checkbox" id="bkfiles" style="width:22px;min-height:0" ${nF?'checked':''}> Kèm ảnh/PDF phiếu gốc (file sẽ lớn hơn)</label>
@@ -1739,7 +1739,7 @@ function viewSettings(el){
   <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, đơn thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
     <p class="sm muted" style="margin-top:10px">Muốn xóa hẳn hồ sơ này: vào tab Hồ sơ, bấm Sửa, kéo xuống bấm Xóa hồ sơ này.</p>`:'<p class="sm muted">Chưa có hồ sơ nào.</p>'}
     ${S.members.length>1?`<details class="wipeall"><summary>Xóa dữ liệu của tất cả ${S.members.length} người</summary><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, đơn thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></details>`:''}</div>
-  <p class="sm muted" id="verline">Sổ xét nghiệm · phiên bản ${esc(APP_VERSION)} · miễn phí. Dùng pdf.js (Mozilla) và Tesseract.js để đọc phiếu.</p></div>`;
+  <p class="sm muted" id="verline">Sổ xét nghiệm · phiên bản ${esc(APP_VERSION)} · miễn phí. Dùng pdf.js (Mozilla) và Tesseract.js để đọc phiếu.</p><p class="sm muted">Dự án cá nhân phi lợi nhuận, mã nguồn công khai. Góp ý, báo lỗi: <a href="https://github.com/triks168/So-xet-nghiem/issues" target="_blank" rel="noopener">trang dự án trên GitHub</a>.</p></div>`;
 }
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});
 async function exportBackup(withFiles){

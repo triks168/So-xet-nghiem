@@ -25,7 +25,7 @@ Cập nhật bản mới: vào repository, upload đè các file mới, rồi Co
 - **Android (Chrome):** mở link → menu ⋮ → **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**).
 - **iPhone (Safari):** mở link → nút **Chia sẻ** → **Thêm vào MH chính**.
 
-Sau khi cài trên Android: trong UMC Care, Zalo hay trình xem PDF, bấm **Chia sẻ → Sổ xét nghiệm** để nạp phiếu thẳng vào app.
+Sau khi cài trên Android: trong app bệnh viện, Zalo hay trình xem PDF, bấm **Chia sẻ → Sổ xét nghiệm** để nạp phiếu thẳng vào app.
 
 ## 3. Dùng hằng ngày
 
@@ -45,7 +45,7 @@ Sau khi cài trên Android: trong UMC Care, Zalo hay trình xem PDF, bấm **Chi
 ## Lưu ý
 
 - App tự đọc **phiếu xét nghiệm**. Đơn thuốc, phiếu hẹn và kết quả siêu âm thì nhập tay (ảnh chụp được lưu kèm để xem lại).
-- File PDF có chữ (như phiếu UMC Care) đọc chính xác. Ảnh chụp đọc bằng nhận dạng chữ trên máy nên có thể sai, luôn kiểm lại trước khi lưu.
+- File PDF có chữ (như phiếu bệnh viện gửi qua app) đọc chính xác. Ảnh chụp đọc bằng nhận dạng chữ trên máy nên có thể sai, luôn kiểm lại trước khi lưu.
 - Lần đầu đọc ảnh, app tải bộ nhận chữ tiếng Việt (khoảng 6 MB). Sau đó đọc phiếu không cần kết nối internet.
 - Xóa app hoặc xóa dữ liệu trình duyệt sẽ mất dữ liệu, nên hãy sao lưu.
 - App chỉ giúp ghi chép, không thay cho đánh giá của bác sĩ.
