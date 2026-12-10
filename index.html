@@ -5,6 +5,7 @@
 <meta name="google-site-verification" content="5-R6M1ox_lDemA37WahdBnqI5W_zpGNJ_5WVjQcLDRA" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sổ xét nghiệm</title>
+<link rel="canonical" href="https://triks168.github.io/So-xet-nghiem/">
 <meta name="description" content="Sổ lưu và tra cứu nhanh kết quả xét nghiệm định kỳ của gia đình: nạp phiếu, tự đọc chỉ số, vẽ biểu đồ qua các lần khám. Dữ liệu nằm trên máy của bạn.">
 <meta name="theme-color" content="#6AADD6">
 <link rel="manifest" href="manifest.webmanifest">
@@ -517,7 +518,7 @@ const COLOR={H:'var(--hi)',L:'var(--lo)',A:'var(--abn)','':'var(--brand)'};
 /* ---------- trạng thái ---------- */
 const S={showRef:(()=>{const v=store.get('sxn_ref');return v==null?window.innerWidth>=600:v==='1';})(),members:[],visits:[],testsDb:[],tests:defaultTests(),member:store.get('sxn_member'),view:'ho-so',filter:'all',tblAll:false,got:{},timedOut:false,newKeys:new Set(),imp:null,detail:null,rx:[],appts:[],img:[],f:null};
 let ready=false,booted=true,owner=true;
-const APP_VERSION='2.23.4 (09/12/2026)';
+const APP_VERSION='2.23.5 (10/12/2026)';
 /* ---------- lưu trữ trên máy (IndexedDB) ---------- */
 const DBNAME='so-xet-nghiem',DBVER=2,STORES=['members','visits','tests','files','meta','inbox','rx','appts','imaging'];
 const LS={d:null,
@@ -885,6 +886,8 @@ function matchWarn(I){ // so tên, năm sinh trên phiếu với hồ sơ sẽ l
   return w.join(' ');
 }
 
+/* chạm 5 lần liền vào dòng phiên bản ở Sao lưu & cài đặt: máy này không gửi lượt mở app (dành cho người làm app) */
+{let n=0,t0=0;document.addEventListener('click',e=>{if(!e.target.closest('#verline'))return;const now=Date.now();n=now-t0<1500?n+1:1;t0=now;if(n>=5){n=0;try{const off=localStorage.getItem('skipgc')==='t';if(off)localStorage.removeItem('skipgc');else localStorage.setItem('skipgc','t');toast(off?'Máy này: đếm lại lượt mở.':'Máy này: không đếm lượt mở.',4000);}catch(err){}}});}
 /* ---------- Giao diện: Kem (mặc định) · Tối · Theo điện thoại ---------- */
 const THN={kem:'Kem',toi:'Tối',auto:'Theo điện thoại'},DK_ON='(min-width: 0.001px)',DK_OFF='(max-width: 0.001px)';
 function themeNow(){try{return localStorage.getItem('sxn_theme')||'kem';}catch(e){return 'kem';}}
@@ -1736,7 +1739,7 @@ function viewSettings(el){
   <div class="card"><h3>Xóa dữ liệu</h3>${cm?`<p class="sm muted">Xóa các lần khám, đơn thuốc, lịch hẹn, siêu âm, cân đo, mốc điều trị và ảnh phiếu của <b>${esc(cm.name)}</b>. Hồ sơ (họ tên, ngày sinh, chẩn đoán) vẫn giữ để nạp lại phiếu. Hồ sơ của người khác không bị ảnh hưởng.</p><button class="btn danger" data-act="wipeperson">Xóa dữ liệu của ${esc(cm.name)}</button>
     <p class="sm muted" style="margin-top:10px">Muốn xóa hẳn hồ sơ này: vào tab Hồ sơ, bấm Sửa, kéo xuống bấm Xóa hồ sơ này.</p>`:'<p class="sm muted">Chưa có hồ sơ nào.</p>'}
     ${S.members.length>1?`<details class="wipeall"><summary>Xóa dữ liệu của tất cả ${S.members.length} người</summary><p class="sm muted">Xóa toàn bộ hồ sơ, lần khám, đơn thuốc, lịch hẹn, siêu âm và ảnh đính kèm trên máy này. Hãy tải file sao lưu trước.</p><button class="btn danger" data-act="wipe">Xóa toàn bộ dữ liệu trên máy</button></details>`:''}</div>
-  <p class="sm muted">Sổ xét nghiệm · phiên bản ${esc(APP_VERSION)} · miễn phí. Dùng pdf.js (Mozilla) và Tesseract.js để đọc phiếu.</p></div>`;
+  <p class="sm muted" id="verline">Sổ xét nghiệm · phiên bản ${esc(APP_VERSION)} · miễn phí. Dùng pdf.js (Mozilla) và Tesseract.js để đọc phiếu.</p></div>`;
 }
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});
 async function exportBackup(withFiles){
@@ -1808,7 +1811,7 @@ async function takeShared(){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
   }).catch(()=>{});
   // đếm lượt mở app (GoatCounter: không cookie, không dữ liệu cá nhân; chỉ đường dẫn /app)
-  try{if(location.hostname.endsWith('github.io')&&navigator.onLine){const im=new Image();im.src='https://triks168.goatcounter.com/count?p=%2Fapp&t=M%E1%BB%9F%20app&rnd='+Math.random().toString(36).slice(2);}}catch(e){}
+  try{if(location.hostname.endsWith('github.io')&&navigator.onLine&&localStorage.getItem('skipgc')!=='t'){const im=new Image();im.src='https://triks168.goatcounter.com/count?p=%2Fapp&t=M%E1%BB%9F%20app&rnd='+Math.random().toString(36).slice(2);}}catch(e){}
   if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;
     // bản mới đã cài xong: tải lại ngay nếu không đang nhập dở
     if(!S.imp&&!(document.getElementById('ov')||{}).innerHTML)location.reload();else toast('Đã có bản cập nhật. Đóng và mở lại app để dùng bản mới.',8000);});}
